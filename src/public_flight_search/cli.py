@@ -159,6 +159,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         from .curated_leads import main as _curated_leads
 
         return _curated_leads(arguments[1:])
+    if arguments and arguments[0] == "beyond-fares":
+        from .beyond_fares import main as _beyond_fares
+
+        return _beyond_fares(arguments[1:])
     if arguments and arguments[0] == "business-deals":
         from .business_deals import main as _business_deals
 
