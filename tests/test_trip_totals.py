@@ -198,7 +198,7 @@ class TripTotalRenderingTests(unittest.TestCase):
         digest = _build(self.rows, None)
         text = visible_text(self._html(digest))
         self.assertNotIn("Flight searches, flights only", text)
-        self.assertIn("Not priced in full (1):", text)
+        self.assertIn("Not priced in full (1), still to read:", text)
         self.assertRegex(text, r" — (fare|[0-9]+ of [0-9]+ nights|fare \+ )")
 
 
