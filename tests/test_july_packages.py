@@ -1,0 +1,333 @@
+"""July 2027 package specs: five adults, two rooms, short legs, one budget cap.
+
+The holiday is one party of five adults across four itineraries. Three rules
+decide whether a package is bookable, and these tests pin each of them plus the
+catalogue that ships with the module.
+
+* **Two rooms, never a suite.** Room 1 takes three adults (two plus an extra
+  bed) and Room 2 takes two, at every hotel. A single suite that sleeps five is
+  one unit and fails; a room of four adults fails on capacity.
+* **Economy over 8 hours needs a two-night stopover.** Business is exempt: a
+  nonstop of 11.5 hours in Business is fine. 8.0 hours exactly is not OVER
+  eight hours, so it passes; 8.1 does not.
+* **£25,000 whole-party ceiling** on Tanzania and South Africa only.
+
+Synthetic packages are built by the helpers so each failure isolates one rule;
+the catalogue is then swept as a whole, and every one of its packages must pass.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from public_flight_search.july_packages import (
+    BUDGET_CAP_GBP,
+    BUDGET_CAPPED_OPTIONS,
+    BUSINESS,
+    CABINS,
+    CATALOGUE,
+    CORE_OPTIONS,
+    ECONOMY,
+    MAX_ADULTS_PER_ROOM,
+    OVER_EIGHT_HOURS_ERROR,
+    PARTY_ADULTS,
+    ROOMS_PER_BOOKING,
+    STOPOVER_NIGHTS_REQUIRED,
+    FlightLeg,
+    HotelStay,
+    PackageOption,
+    StopoverDetail,
+    catalogued,
+    catalogued_errors,
+    is_valid,
+    options_summary,
+    package,
+    validate_package,
+)
+
+
+def stay(room_adults=(3, 2), nights=7, name="Test hotel") -> HotelStay:
+    return HotelStay(name, "Somewhere", nights, tuple(room_adults), board="bed and breakfast", total_gbp=5_000.0)
+
+
+def leg(hours, cabin=ECONOMY, stopover=None, origin="LHR", destination="JNB") -> FlightLeg:
+    return FlightLeg(origin, destination, hours, cabin=cabin, stopover=stopover)
+
+
+def two_nights(hub="DOH") -> StopoverDetail:
+    return StopoverDetail(hub, 2)
+
+
+def build(**overrides) -> PackageOption:
+    """A package that passes every rule, so a test can break exactly one thing."""
+    fields = dict(
+        key="synthetic",
+        label="Synthetic package",
+        option="uzbekistan",          # uncapped, so a budget never muddies another rule
+        cabin=ECONOMY,
+        adults=PARTY_ADULTS,
+        nights=7,
+        legs=(leg(4.0), leg(4.0, origin="JNB", destination="LHR")),
+        stays=(stay(),),
+        total_gbp=10_000.0,
+    )
+    fields.update(overrides)
+    return PackageOption(**fields)
+
+
+def messages(pkg: PackageOption) -> str:
+    return " | ".join(validate_package(pkg))
+
+
+class PartyAndRoomTests(unittest.TestCase):
+    """Rule 1: five adults in exactly two rooms, 3 + 2, at every hotel."""
+
+    def test_five_adults_in_two_rooms_passes(self):
+        self.assertEqual(validate_package(build()), [])
+
+    def test_the_catalogued_room_shape_is_three_plus_two(self):
+        self.assertEqual(stay().room_adults, (3, 2))
+        self.assertEqual(stay().rooms, ROOMS_PER_BOOKING)
+        self.assertEqual(stay().adults, PARTY_ADULTS)
+
+    def test_one_suite_for_five_adults_fails(self):
+        # One unit sleeping all five: exactly the luxury-suite shape the brief bans.
+        errors = validate_package(build(stays=(stay((5,)),)))
+        self.assertTrue(errors)
+        self.assertIn("exactly 2 rooms", messages(build(stays=(stay((5,)),))))
+        self.assertIn("1 (5)", messages(build(stays=(stay((5,)),))))
+
+    def test_two_rooms_with_four_adults_in_one_of_them_fails(self):
+        # Room 1 with four adults is a suite by another name: the cap is two plus an extra bed.
+        errors = validate_package(build(stays=(stay((4, 1)),)))
+        self.assertTrue(errors)
+        self.assertIn(f"allowed 1-{MAX_ADULTS_PER_ROOM}", messages(build(stays=(stay((4, 1)),))))
+
+    def test_three_rooms_fail(self):
+        errors = validate_package(build(stays=(stay((2, 2, 1)),)))
+        self.assertTrue(errors)
+        self.assertIn("exactly 2 rooms", messages(build(stays=(stay((2, 2, 1)),))))
+
+    def test_a_party_that_is_not_five_adults_fails(self):
+        for adults in (4, 6, 0):
+            with self.subTest(adults=adults):
+                msg = messages(build(adults=adults, stays=(stay((2, 2)),)))
+                self.assertIn(f"must be exactly {PARTY_ADULTS}", msg)
+
+    def test_two_rooms_that_do_not_hold_the_whole_party_fail_the_party_check(self):
+        # 2 + 2 rooms for a party of five: the rooms are right, the party figure is not.
+        msg = messages(build(adults=4, stays=(stay((2, 2)),)))
+        self.assertIn("must be exactly 5", msg)
+
+    def test_a_zero_night_stay_fails(self):
+        msg = messages(build(stays=(stay(nights=0),)))
+        self.assertIn("is not a stay", msg)
+
+    def test_a_package_with_no_stay_fails(self):
+        msg = messages(build(stays=()))
+        self.assertIn("no hotel stay", msg)
+
+
+class StopoverRuleTests(unittest.TestCase):
+    """Rule 2: an Economy leg over 8.0 h needs a two-night stopover at a hub."""
+
+    def test_economy_leg_over_eight_hours_without_a_stopover_fails(self):
+        msg = messages(build(legs=(leg(11.0), leg(11.5, origin="JNB", destination="LHR"))))
+        self.assertIn(OVER_EIGHT_HOURS_ERROR, msg)
+        self.assertIn("LHR-JNB", msg)
+        self.assertIn("no stopover", msg)
+
+    def test_economy_leg_over_eight_hours_with_a_two_night_stopover_passes(self):
+        pkg = build(legs=(leg(6.75), leg(8.35, stopover=two_nights("DOH"))))
+
+        self.assertEqual(validate_package(pkg), [])
+
+    def test_economy_leg_over_eight_hours_with_one_night_at_the_hub_fails(self):
+        # A single night is a long connection, not the two-night stopover the rule asks for.
+        pkg = build(legs=(leg(8.35, stopover=StopoverDetail("DOH", 1)),))
+        msg = messages(pkg)
+        self.assertIn(OVER_EIGHT_HOURS_ERROR, msg)
+        self.assertIn("1 night(s) at DOH", msg)
+
+    def test_a_stopover_longer_than_two_nights_passes(self):
+        pkg = build(legs=(leg(8.35, stopover=StopoverDetail("IST", 3)),))
+        self.assertEqual(validate_package(pkg), [])
+
+    def test_business_leg_over_eight_hours_passes_without_a_stopover(self):
+        pkg = build(cabin=BUSINESS, legs=(leg(11.0, cabin=BUSINESS), leg(11.5, cabin=BUSINESS)))
+        self.assertEqual(validate_package(pkg), [])
+
+    def test_business_alone_is_not_enough_when_the_leg_itself_is_economy(self):
+        # The rule is the LEG's cabin: an 8.35 h leg ticketed economy inside a
+        # package whose long-haul sectors are Business still needs the stopover.
+        pkg = build(cabin=BUSINESS, legs=(leg(8.35, cabin=ECONOMY), leg(8.35, cabin=ECONOMY)))
+        self.assertIn(OVER_EIGHT_HOURS_ERROR, messages(pkg))
+
+    def test_exactly_eight_hours_is_not_over_eight_hours(self):
+        self.assertEqual(validate_package(build(legs=(leg(8.0),))), [])
+
+    def test_eight_point_one_hours_without_a_stopover_fails(self):
+        self.assertIn(OVER_EIGHT_HOURS_ERROR, messages(build(legs=(leg(8.1),))))
+
+    def test_a_short_leg_with_a_short_connection_passes(self):
+        # Short transit is fine: only legs over eight hours need the stopover.
+        pkg = build(legs=(leg(4.0), leg(3.5, stopover=StopoverDetail("DOH", 1))))
+        self.assertEqual(validate_package(pkg), [])
+
+    def test_a_leg_with_no_flight_time_fails(self):
+        self.assertIn("no flight time", messages(build(legs=(leg(0.0),))))
+
+    def test_an_unknown_cabin_fails(self):
+        self.assertIn("is not one of", messages(build(legs=(leg(4.0, cabin="PREMIUM_ECONOMY"),))))
+        self.assertIn("is not one of", messages(build(cabin="LIEFLAT")))
+
+    def test_a_package_with_no_legs_fails(self):
+        self.assertIn("no flight legs", messages(build(legs=())))
+
+    def test_the_constants_match_the_rules(self):
+        self.assertEqual(MAX_ADULTS_PER_ROOM, 3)
+        self.assertEqual(ROOMS_PER_BOOKING, 2)
+        self.assertEqual(PARTY_ADULTS, 5)
+        self.assertEqual(STOPOVER_NIGHTS_REQUIRED, 2)
+        self.assertEqual(BUDGET_CAP_GBP, 25_000.0)
+        self.assertEqual(BUDGET_CAPPED_OPTIONS, frozenset({"tanzania", "south_africa"}))
+        self.assertEqual(CABINS, (ECONOMY, BUSINESS))
+
+
+class BudgetTests(unittest.TestCase):
+    """Rule 3: £25,000 whole-party ceiling, on Tanzania and South Africa only."""
+
+    def test_tanzania_over_the_cap_fails(self):
+        msg = messages(build(option="tanzania", total_gbp=26_000.0))
+        self.assertIn("exceeds the £25,000 cap", msg)
+        self.assertIn("tanzania", msg)
+
+    def test_south_africa_over_the_cap_fails(self):
+        msg = messages(build(option="south_africa", total_gbp=25_000.01))
+        self.assertIn("exceeds the £25,000 cap", msg)
+        self.assertIn("south africa", msg)
+
+    def test_the_cap_includes_its_own_figure(self):
+        for option in ("tanzania", "south_africa"):
+            with self.subTest(option=option):
+                self.assertEqual(validate_package(build(option=option, total_gbp=BUDGET_CAP_GBP)), [])
+
+    def test_under_the_cap_passes(self):
+        for total in (1.0, 12_400.0, 24_999.99):
+            with self.subTest(total=total):
+                self.assertEqual(validate_package(build(option="tanzania", total_gbp=total)), [])
+
+    def test_the_uncapped_options_may_exceed_the_cap(self):
+        for option in ("uzbekistan", "caucasus"):
+            with self.subTest(option=option):
+                self.assertEqual(validate_package(build(option=option, total_gbp=40_000.0)), [])
+
+    def test_a_package_with_no_price_fails(self):
+        self.assertIn("is not a price", messages(build(total_gbp=0.0)))
+
+
+class CatalogueTests(unittest.TestCase):
+    """The four itineraries, each in Economy and Business, all of them valid."""
+
+    def test_every_core_option_carries_both_cabins(self):
+        self.assertEqual(len(CATALOGUE), len(CORE_OPTIONS) * 2)
+        for option in CORE_OPTIONS:
+            with self.subTest(option=option):
+                cabins = {p.cabin for p in catalogued(option=option)}
+                self.assertEqual(cabins, {ECONOMY, BUSINESS})
+
+    def test_every_catalogued_package_passes_validation(self):
+        failures = {key: errs for key, errs in catalogued_errors().items() if errs}
+        self.assertEqual(failures, {}, f"catalogued packages that break the rules: {failures}")
+        for pkg in CATALOGUE:
+            with self.subTest(package=pkg.key):
+                self.assertTrue(is_valid(pkg))
+
+    def test_the_safari_packages_sit_inside_the_cap_and_the_other_two_are_uncapped(self):
+        self.assertEqual({p.option for p in CATALOGUE if p.budget_capped}, {"tanzania", "south_africa"})
+        for pkg in CATALOGUE:
+            with self.subTest(package=pkg.key):
+                if pkg.budget_capped:
+                    self.assertLessEqual(pkg.total_gbp, BUDGET_CAP_GBP)
+                else:
+                    self.assertFalse(pkg.budget_capped)
+
+    def test_every_stay_books_two_rooms_for_the_whole_party(self):
+        for pkg in CATALOGUE:
+            for one in pkg.stays:
+                with self.subTest(package=pkg.key, stay=one.name):
+                    self.assertEqual(one.rooms, ROOMS_PER_BOOKING)
+                    self.assertEqual(one.adults, PARTY_ADULTS)
+                    self.assertEqual(one.room_adults, (3, 2))
+
+    def test_no_economy_package_flies_a_leg_over_eight_hours(self):
+        # The point of the stopovers: the splurge routes are all 8.0 h or less.
+        for pkg in catalogued(cabin=ECONOMY):
+            for one in pkg.legs:
+                with self.subTest(package=pkg.key, leg=one.label):
+                    self.assertLessEqual(one.duration_hours, 8.0)
+
+    def test_the_long_economy_itineraries_stop_two_nights_at_one_hub_each_way(self):
+        for pkg in (package("tanzania_economy"), package("south_africa_economy")):
+            with self.subTest(package=pkg.key):
+                stops = pkg.stopovers
+                self.assertEqual(len(stops), 2, "one stopover out, one back")
+                self.assertEqual(len({s.hub for s in stops}), 1)
+                for one in stops:
+                    self.assertGreaterEqual(one.nights, STOPOVER_NIGHTS_REQUIRED)
+                self.assertEqual(pkg.stopover_nights, 4)
+
+    def test_business_needs_no_stopover_so_none_is_booked(self):
+        for pkg in (package("south_africa_business"), package("tanzania_business")):
+            with self.subTest(package=pkg.key):
+                self.assertEqual(pkg.stopovers, ())
+        # ...and South Africa's Business itinerary is flown over eight hours,
+        # which is exactly what Business is allowed to do.
+        sa = package("south_africa_business")
+        self.assertTrue(any(one.cabin == BUSINESS and one.duration_hours > 8.0 for one in sa.legs))
+
+    def test_uzbekistan_is_the_direct_seven_and_a_quarter_hour_flight(self):
+        pkg = package("uzbekistan_economy")
+        long_legs = [one for one in pkg.legs if one.duration_hours > 6.0]
+        self.assertEqual(len(long_legs), 2)
+        for one in long_legs:
+            with self.subTest(leg=one.label):
+                self.assertEqual(one.duration_hours, 7.25)
+                self.assertIsNone(one.stopover)
+        self.assertEqual(pkg.stopovers, ())
+        self.assertTrue(10 <= pkg.total_nights <= 12)
+
+    def test_the_caucasus_flies_via_istanbul_with_short_legs(self):
+        for pkg in catalogued(option="caucasus"):
+            with self.subTest(package=pkg.key):
+                self.assertIn("IST", {one.origin for one in pkg.legs})
+                self.assertTrue(all(one.duration_hours <= 8.0 for one in pkg.legs))
+                self.assertEqual(pkg.stopovers, ())
+                self.assertTrue(12 <= pkg.total_nights <= 14)
+
+    def test_the_safari_options_keep_their_night_counts(self):
+        tanzania = package("tanzania_economy")
+        sa = package("south_africa_economy")
+        # Safari 4n + Zanzibar 6-8n, and safari 4n + Cape Town 6-7n.
+        self.assertEqual([one.nights for one in tanzania.stays], [4, 7])
+        self.assertEqual([one.nights for one in sa.stays], [4, 7])
+        self.assertTrue(6 <= tanzania.stays[1].nights <= 8)
+        self.assertTrue(6 <= sa.stays[1].nights <= 7)
+
+    def test_an_unknown_key_raises_and_none_is_silently_invented(self):
+        with self.assertRaises(KeyError):
+            package("atlantis_economy")
+
+    def test_the_summary_rows_report_totals_and_validity(self):
+        rows = options_summary()
+        self.assertEqual(len(rows), len(CATALOGUE))
+        for row in rows:
+            with self.subTest(key=row["key"]):
+                self.assertEqual(row["errors"], [])
+                self.assertFalse(row["over_budget"])
+                self.assertGreater(row["total_gbp"], 0)
+                self.assertGreater(row["nights"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
