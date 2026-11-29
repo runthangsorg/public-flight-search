@@ -1,9 +1,9 @@
 """July 2027 package specs for five adults: two rooms, short legs, one budget cap.
 
-The July 2027 holiday is one party of FIVE ADULTS and four destination options
+The July 2027 holiday is one party of FIVE ADULTS and eight destination options
 (Tanzania safari + Zanzibar; South Africa safari + Cape Town; Uzbekistan's Silk
-Road; Kazakhstan Silk Road & Tian Shan), and three rules decide whether a package
-is bookable. They live here as data plus one validator, so a package is checked by
+Road; Kazakhstan Silk Road & Tian Shan; Bali and Lombok; Da Nang and Hoi An; Koh
+Samui; the Maldives), and three rules decide whether a package is bookable. They live here as data plus one validator, so a package is checked by
 code rather than by whoever typed the itinerary:
 
 1. **Five adults in exactly two rooms.** Room 1 takes three adults (two plus an
@@ -20,8 +20,9 @@ code rather than by whoever typed the itinerary:
    8.0 hours or less. Business class needs no stopover: a short connection or a
    nonstop is fine. 8.0 hours exactly is NOT over eight hours.
 3. **£25,000 is the ceiling** on the whole party for Tanzania Safari + Zanzibar
-   and for South Africa Safari + Cape Town. Uzbekistan and Kazakhstan are not
-   capped. The cap is a total for five adults, not a per-person figure.
+   and for South Africa Safari + Cape Town. The Central Asian and tropical
+   options are not capped. The cap is a total for five adults, not a per-person
+   figure.
 
 Readings this module takes, because the brief leaves them open:
 
@@ -123,7 +124,7 @@ class PackageOption:
 
     key: str
     label: str
-    #: One of ``CORE_OPTIONS``: "tanzania", "south_africa", "uzbekistan", "caucasus".
+    #: One of ``CORE_OPTIONS``.
     option: str
     cabin: str
     adults: int
@@ -154,8 +155,11 @@ class PackageOption:
         return sum(int(stay.nights) for stay in self.stays) + self.stopover_nights
 
 
-#: The four itineraries this holiday prices, in the order the brief names them.
-CORE_OPTIONS: tuple[str, ...] = ("tanzania", "south_africa", "uzbekistan", "kazakhstan")
+#: The eight destinations this holiday prices, in the order the brief names them.
+CORE_OPTIONS: tuple[str, ...] = (
+    "tanzania", "south_africa", "uzbekistan", "kazakhstan",
+    "indonesia", "vietnam", "thailand", "maldives",
+)
 
 
 def _stay_errors(stay: HotelStay) -> list[str]:
@@ -390,7 +394,107 @@ KAZAKHSTAN_ECONOMY = PackageOption(
     notes="Almaty 6n, Turkistan 4n (Islamic heritage & Mausoleum of Khoja Ahmed Yasawi), Medeu/Shymbulak 3n; every leg under eight hours.",
 )
 
-#: Every catalogued package: African options in both cabins, Central Asia in Economy only.
+INDONESIA_ECONOMY = PackageOption(
+    key="indonesia_economy",
+    label="Indonesia: Bali and Lombok / Gili Islands (Economy, via Doha and Singapore)",
+    option="indonesia",
+    cabin=ECONOMY,
+    adults=5,
+    nights=14,
+    legs=(
+        FlightLeg("LHR", "DOH", 6.75),
+        FlightLeg("DOH", "SIN", 7.5),
+        FlightLeg("SIN", "DPS", 2.5),
+        FlightLeg("DPS", "LOP", 0.8),
+        FlightLeg("LOP", "DPS", 0.8),
+        FlightLeg("DPS", "SIN", 2.5),
+        FlightLeg("SIN", "DOH", 7.5),
+        FlightLeg("DOH", "LHR", 6.75),
+    ),
+    stays=(
+        HotelStay("Bali beachfront resort", "Bali", 5, (3, 2),
+                  board="bed and breakfast", total_gbp=2_200.0),
+        HotelStay("Lombok / Gili Islands beach resort "
+                  "(Pondok Santi Estate / Kalandara Resort / Pullman Lombok)",
+                  "Lombok / Gili Islands", 9, (3, 2),
+                  board="bed and breakfast", total_gbp=3_600.0),
+    ),
+    total_gbp=10_400.0,
+    notes="Bali 5n, then Lombok/Gili 9n; via Doha and Singapore, every Economy sector 7.5h or less.",
+)
+
+VIETNAM_ECONOMY = PackageOption(
+    key="vietnam_economy",
+    label="Vietnam: Da Nang and Hoi An beachfront (Economy, via Doha and Hanoi)",
+    option="vietnam",
+    cabin=ECONOMY,
+    adults=5,
+    nights=14,
+    legs=(
+        FlightLeg("LHR", "DOH", 6.75),
+        FlightLeg("DOH", "HAN", 6.6),
+        FlightLeg("HAN", "DAD", 1.3),
+        FlightLeg("DAD", "SIN", 2.7),
+        FlightLeg("SIN", "DOH", 7.5),
+        FlightLeg("DOH", "LHR", 6.75),
+    ),
+    stays=(
+        HotelStay("Hyatt Regency Danang", "Da Nang", 7, (3, 2),
+                  board="bed and breakfast", total_gbp=2_600.0),
+        HotelStay("Four Seasons The Nam Hai", "Hoi An", 7, (3, 2),
+                  board="bed and breakfast", total_gbp=2_900.0),
+    ),
+    total_gbp=9_200.0,
+    notes="Da Nang 7n, Hoi An 7n; out via Doha and Hanoi, back via Da Nang, Singapore and Doha.",
+)
+
+THAILAND_ECONOMY = PackageOption(
+    key="thailand_economy",
+    label="Thailand: Koh Samui beach resort (Economy, via Doha and Bangkok)",
+    option="thailand",
+    cabin=ECONOMY,
+    adults=5,
+    nights=14,
+    legs=(
+        FlightLeg("LHR", "DOH", 6.75),
+        FlightLeg("DOH", "BKK", 6.5),
+        FlightLeg("BKK", "USM", 1.4),
+        FlightLeg("USM", "BKK", 1.4),
+        FlightLeg("BKK", "DOH", 6.5),
+        FlightLeg("DOH", "LHR", 6.75),
+    ),
+    stays=(
+        HotelStay("Koh Samui beach resort "
+                  "(Melati Beach Resort & Spa / Garrya Tongsai Bay / Kimpton Kitalay)",
+                  "Koh Samui", 14, (3, 2), board="bed and breakfast", total_gbp=5_800.0),
+    ),
+    total_gbp=10_200.0,
+    notes="Koh Samui 14n; USM has no long-haul, so the Bangkok hop keeps every sector short.",
+)
+
+MALDIVES_ECONOMY = PackageOption(
+    key="maldives_economy",
+    label="Maldives: luxury atoll escape (Economy, via Doha)",
+    option="maldives",
+    cabin=ECONOMY,
+    adults=5,
+    nights=14,
+    legs=(
+        FlightLeg("LHR", "DOH", 6.75),
+        FlightLeg("DOH", "MLE", 4.6),
+        FlightLeg("MLE", "DOH", 4.6),
+        FlightLeg("DOH", "LHR", 6.75),
+    ),
+    stays=(
+        HotelStay("Maldives all-inclusive beach/water villa "
+                  "(Sun Siyam Iru Fushi / Angsana Velavaru / Villa Park)",
+                  "Maldives atoll", 14, (3, 2), board="all inclusive", total_gbp=11_300.0),
+    ),
+    total_gbp=15_800.0,
+    notes="Two rooms of all-inclusive villa, no single five-person unit; the luxury is the villa, not the cabin.",
+)
+
+#: Every catalogued package: African options in both cabins, Central Asia and the beaches in Economy only.
 CATALOGUE: tuple[PackageOption, ...] = (
     TANZANIA_ECONOMY,
     TANZANIA_BUSINESS,
@@ -398,6 +502,10 @@ CATALOGUE: tuple[PackageOption, ...] = (
     SOUTH_AFRICA_BUSINESS,
     UZBEKISTAN_ECONOMY,
     KAZAKHSTAN_ECONOMY,
+    INDONESIA_ECONOMY,
+    VIETNAM_ECONOMY,
+    THAILAND_ECONOMY,
+    MALDIVES_ECONOMY,
 )
 
 _BY_KEY = {package.key: package for package in CATALOGUE}

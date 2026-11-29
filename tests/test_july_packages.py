@@ -29,6 +29,7 @@ from public_flight_search.july_packages import (
     CORE_OPTIONS,
     ECONOMY,
     MAX_ADULTS_PER_ROOM,
+    MAX_ECONOMY_LEG_HOURS,
     OVER_EIGHT_HOURS_ERROR,
     PARTY_ADULTS,
     ROOMS_PER_BOOKING,
@@ -218,7 +219,8 @@ class BudgetTests(unittest.TestCase):
                 self.assertEqual(validate_package(build(option="tanzania", total_gbp=total)), [])
 
     def test_the_uncapped_options_may_exceed_the_cap(self):
-        for option in ("uzbekistan", "kazakhstan"):
+        for option in ("uzbekistan", "kazakhstan", "indonesia", "vietnam",
+                       "thailand", "maldives"):
             with self.subTest(option=option):
                 self.assertEqual(validate_package(build(option=option, total_gbp=40_000.0)), [])
 
@@ -226,11 +228,75 @@ class BudgetTests(unittest.TestCase):
         self.assertIn("is not a price", messages(build(total_gbp=0.0)))
 
 
-class CatalogueTests(unittest.TestCase):
-    """The four itineraries, each in Economy and Business, all of them valid."""
+TROPICAL = ("indonesia", "vietnam", "thailand", "maldives")
 
-    def test_the_catalogue_is_six_packages_with_no_asia_business(self):
-        self.assertEqual(len(CATALOGUE), 6)
+#: The brief's figures: flights + hotels is the whole-party total.
+TROPICAL_FIGURES = {
+    "indonesia": (4_600.0, 5_800.0, 10_400.0, [5, 9]),
+    "vietnam": (3_700.0, 5_500.0, 9_200.0, [7, 7]),
+    "thailand": (4_400.0, 5_800.0, 10_200.0, [14]),
+    "maldives": (4_500.0, 11_300.0, 15_800.0, [14]),
+}
+
+
+class TropicalBeachTests(unittest.TestCase):
+    """The four beach options: 14 nights, two rooms, Economy only, uncapped."""
+
+    def test_each_tropical_option_has_one_economy_package_with_the_brief_figures(self):
+        for option, (flights, hotels, total, nights) in TROPICAL_FIGURES.items():
+            with self.subTest(option=option):
+                self.assertIn(option, CORE_OPTIONS)
+                self.assertEqual(len(catalogued(option=option)), 1)
+                pkg = catalogued(option=option)[0]
+                self.assertEqual(pkg.cabin, ECONOMY)
+                self.assertEqual(pkg.total_gbp, total)
+                self.assertEqual([stay.nights for stay in pkg.stays], nights)
+                self.assertEqual(sum(stay.total_gbp for stay in pkg.stays), hotels)
+                self.assertEqual(total - hotels, flights)
+                self.assertEqual(pkg.total_nights, 14)
+                self.assertFalse(pkg.budget_capped)
+                self.assertEqual(validate_package(pkg), [])
+
+    def test_every_tropical_stay_books_two_rooms_of_three_and_two(self):
+        for option in TROPICAL:
+            for one in catalogued(option=option)[0].stays:
+                with self.subTest(option=option, stay=one.name):
+                    self.assertEqual(one.rooms, ROOMS_PER_BOOKING)
+                    self.assertEqual(one.room_adults, (3, 2))
+                    self.assertEqual(one.adults, PARTY_ADULTS)
+
+    def test_no_tropical_leg_is_over_eight_hours_in_economy(self):
+        for option in TROPICAL:
+            pkg = catalogued(option=option)[0]
+            for one in pkg.legs:
+                with self.subTest(option=option, leg=one.label):
+                    self.assertEqual(one.cabin, ECONOMY)
+                    self.assertLessEqual(one.duration_hours, MAX_ECONOMY_LEG_HOURS)
+            self.assertEqual(pkg.stopovers, ())
+
+    def test_the_long_haul_is_split_at_doha_and_singapore(self):
+        indonesia = catalogued(option="indonesia")[0]
+        self.assertEqual([one.destination for one in indonesia.legs],
+                         ["DOH", "SIN", "DPS", "LOP", "DPS", "SIN", "DOH", "LHR"])
+        for option, hub in (("vietnam", "SIN"), ("thailand", "BKK"), ("maldives", "DOH")):
+            with self.subTest(option=option):
+                self.assertIn(hub, {one.destination for one in catalogued(option=option)[0].legs})
+
+    def test_a_tropical_package_is_still_held_to_the_room_and_leg_rules(self):
+        # Uncapped, but the two-room shape and the eight-hour line still apply.
+        suite = HotelStay("One villa for five", "Atoll", 14, (5,), board="all inclusive",
+                          total_gbp=11_300.0)
+        self.assertTrue(validate_package(build(option="maldives", stays=(suite,))))
+        long_leg = leg(9.5, origin="LHR", destination="MLE")
+        self.assertIn(OVER_EIGHT_HOURS_ERROR,
+                      " | ".join(validate_package(build(option="maldives", legs=(long_leg,)))))
+
+
+class CatalogueTests(unittest.TestCase):
+    """The ten catalogued packages: two safaris in both cabins, six Economy only."""
+
+    def test_the_catalogue_is_ten_packages_with_no_asia_or_tropical_business(self):
+        self.assertEqual(len(CATALOGUE), 10)
         self.assertEqual(
             [(p.option, p.cabin) for p in CATALOGUE],
             [
@@ -240,8 +306,15 @@ class CatalogueTests(unittest.TestCase):
                 ("south_africa", BUSINESS),
                 ("uzbekistan", ECONOMY),
                 ("kazakhstan", ECONOMY),
+                ("indonesia", ECONOMY),
+                ("vietnam", ECONOMY),
+                ("thailand", ECONOMY),
+                ("maldives", ECONOMY),
             ],
         )
+        self.assertEqual(CORE_OPTIONS, ("tanzania", "south_africa", "uzbekistan",
+                                        "kazakhstan", "indonesia", "vietnam",
+                                        "thailand", "maldives"))
 
     def test_every_catalogued_package_passes_validation(self):
         failures = {key: errs for key, errs in catalogued_errors().items() if errs}
@@ -250,7 +323,7 @@ class CatalogueTests(unittest.TestCase):
             with self.subTest(package=pkg.key):
                 self.assertTrue(is_valid(pkg))
 
-    def test_the_safari_packages_sit_inside_the_cap_and_the_other_two_are_uncapped(self):
+    def test_the_safari_packages_sit_inside_the_cap_and_the_rest_are_uncapped(self):
         self.assertEqual({p.option for p in CATALOGUE if p.budget_capped}, {"tanzania", "south_africa"})
         for pkg in CATALOGUE:
             with self.subTest(package=pkg.key):
