@@ -1,6 +1,6 @@
 """July 2027 package specs: five adults, two rooms, short legs, one budget cap.
 
-The holiday is one party of five adults across four itineraries. Three rules
+The holiday is one party of five adults across thirteen itineraries. Three rules
 decide whether a package is bookable, and these tests pin each of them plus the
 catalogue that ships with the module.
 
@@ -292,11 +292,72 @@ class TropicalBeachTests(unittest.TestCase):
                       " | ".join(validate_package(build(option="maldives", legs=(long_leg,)))))
 
 
-class CatalogueTests(unittest.TestCase):
-    """The ten catalogued packages: two safaris in both cabins, six Economy only."""
+class RestoredDestinationTests(unittest.TestCase):
+    """The owner's list restored: Switzerland twice, Japan, Kenya and Mauritius.
 
-    def test_the_catalogue_is_ten_packages_with_no_asia_or_tropical_business(self):
-        self.assertEqual(len(CATALOGUE), 10)
+    These were dropped from the catalogue while the Turks and Caicos work landed;
+    each is held to the same three rules as the eight options before it.
+    """
+
+    RESTORED = {
+        "switzerland": (16, [5, 6, 5], 15_749.0, 715.0, 586.0),
+        "swiss_alps": (16, [5, 6, 5], 16_335.0, 715.0, 2_367.0),
+        "japan": (12, [5, 7], 27_378.0, 18_328.0, 2_050.0),
+        "kenya": (13, [4, 9], 17_800.0, 6_900.0, 3_100.0),
+        "mauritius": (9, [3, 6], 17_340.0, 6_300.0, 1_950.0),
+    }
+
+    def test_each_restored_option_is_one_package_whose_total_adds_up(self):
+        for option, (nights, stay_nights, total, flights, extras) in self.RESTORED.items():
+            with self.subTest(option=option):
+                self.assertIn(option, CORE_OPTIONS)
+                self.assertEqual(len(catalogued(option=option)), 1)
+                pkg = catalogued(option=option)[0]
+                self.assertEqual(pkg.nights, nights)
+                self.assertEqual([one.nights for one in pkg.stays], stay_nights)
+                self.assertEqual(sum(one.nights for one in pkg.stays), nights)
+                self.assertEqual(pkg.extras_gbp, extras)
+                self.assertEqual(sum(one.total_gbp for one in pkg.stays)
+                                 + pkg.extras_gbp + flights, total)
+                self.assertEqual(pkg.total_gbp, total)
+                self.assertFalse(pkg.budget_capped)
+                self.assertEqual(validate_package(pkg), [])
+                self.assertEqual(pkg.adults, PARTY_ADULTS)
+                self.assertTrue(all(one.room_adults == (3, 2) for one in pkg.stays))
+
+    def test_switzerland_is_two_short_open_jaw_sectors_and_no_stopover(self):
+        for option in ("switzerland", "swiss_alps"):
+            with self.subTest(option=option):
+                pkg = catalogued(option=option)[0]
+                self.assertEqual([one.label for one in pkg.legs], ["LHR-ZRH", "VCE-LHR"])
+                self.assertTrue(all(one.duration_hours <= 2.0 for one in pkg.legs))
+                self.assertEqual(pkg.stopovers, ())
+                self.assertIn("Venice", [one.place for one in pkg.stays])
+
+    def test_japan_is_business_because_no_economy_routing_stays_under_eight_hours(self):
+        pkg = catalogued(option="japan")[0]
+        self.assertEqual(pkg.cabin, BUSINESS)
+        over = [one for one in pkg.legs if one.duration_hours > MAX_ECONOMY_LEG_HOURS]
+        self.assertEqual(len(over), 2, "one long sector out, one back")
+        self.assertTrue(all(one.cabin == BUSINESS for one in over))
+        self.assertEqual(pkg.stopovers, ())
+
+    def test_kenya_and_mauritius_are_economy_with_no_sector_over_eight_hours(self):
+        for option in ("kenya", "mauritius"):
+            pkg = catalogued(option=option)[0]
+            self.assertEqual(pkg.cabin, ECONOMY)
+            for one in pkg.legs:
+                with self.subTest(option=option, leg=one.label):
+                    self.assertLessEqual(one.duration_hours, MAX_ECONOMY_LEG_HOURS)
+        self.assertEqual(catalogued(option="kenya")[0].stopovers, ())
+        self.assertEqual({s.hub for s in catalogued(option="mauritius")[0].stopovers}, {"ACC"})
+
+
+class CatalogueTests(unittest.TestCase):
+    """The fifteen catalogued packages: two safaris in both cabins, Japan in Business."""
+
+    def test_the_catalogue_is_fifteen_packages_in_the_named_order(self):
+        self.assertEqual(len(CATALOGUE), 15)
         self.assertEqual(
             [(p.option, p.cabin) for p in CATALOGUE],
             [
@@ -310,11 +371,17 @@ class CatalogueTests(unittest.TestCase):
                 ("vietnam", ECONOMY),
                 ("thailand", ECONOMY),
                 ("maldives", ECONOMY),
+                ("switzerland", ECONOMY),
+                ("swiss_alps", ECONOMY),
+                ("japan", BUSINESS),
+                ("kenya", ECONOMY),
+                ("mauritius", ECONOMY),
             ],
         )
         self.assertEqual(CORE_OPTIONS, ("tanzania", "south_africa", "uzbekistan",
                                         "kazakhstan", "indonesia", "vietnam",
-                                        "thailand", "maldives"))
+                                        "thailand", "maldives", "switzerland",
+                                        "swiss_alps", "japan", "kenya", "mauritius"))
 
     def test_every_catalogued_package_passes_validation(self):
         failures = {key: errs for key, errs in catalogued_errors().items() if errs}

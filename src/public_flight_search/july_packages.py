@@ -1,9 +1,12 @@
 """July 2027 package specs for five adults: two rooms, short legs, one budget cap.
 
-The July 2027 holiday is one party of FIVE ADULTS and eight destination options
+The July 2027 holiday is one party of FIVE ADULTS and thirteen destination options
 (Tanzania safari + Zanzibar; South Africa safari + Cape Town; Uzbekistan's Silk
 Road; Kazakhstan Silk Road & Tian Shan; Bali and Lombok; Da Nang and Hoi An; Koh
-Samui; the Maldives), and three rules decide whether a package is bookable. They live here as data plus one validator, so a package is checked by
+Samui; the Maldives; Switzerland's lakes with Lake Como and Venice; Zermatt and
+St Moritz with Venice; Japan's Tokyo and Okinawa; Kenya's Masai Mara and Diani;
+Kruger with Mauritius), and three rules decide whether a package is bookable. They
+live here as data plus one validator, so a package is checked by
 code rather than by whoever typed the itinerary:
 
 1. **Five adults in exactly two rooms.** Room 1 takes three adults (two plus an
@@ -134,6 +137,8 @@ class PackageOption:
     stays: tuple[HotelStay, ...]
     #: Whole-party total in GBP, flights and every night's stay included.
     total_gbp: float
+    #: Rail, ferries, internal flights and entry fees that are not a hotel night.
+    extras_gbp: float = 0.0
     notes: str = ""
 
     @property
@@ -155,10 +160,12 @@ class PackageOption:
         return sum(int(stay.nights) for stay in self.stays) + self.stopover_nights
 
 
-#: The eight destinations this holiday prices, in the order the brief names them.
+#: The thirteen destinations this holiday prices: the eight first named, then the
+#: Switzerland, Japan, Kenya and Mauritius shapes restored from the owner's list.
 CORE_OPTIONS: tuple[str, ...] = (
     "tanzania", "south_africa", "uzbekistan", "kazakhstan",
     "indonesia", "vietnam", "thailand", "maldives",
+    "switzerland", "swiss_alps", "japan", "kenya", "mauritius",
 )
 
 
@@ -502,6 +509,158 @@ MALDIVES_ECONOMY = PackageOption(
     notes="Two rooms of all-inclusive villa, no single five-person unit; the luxury is the villa, not the cabin.",
 )
 
+SWITZERLAND_ECONOMY = PackageOption(
+    key="switzerland_economy",
+    label="Switzerland & the Italian Lakes (Economy, open-jaw Zurich in / Venice out)",
+    option="switzerland",
+    cabin=ECONOMY,
+    adults=5,
+    nights=16,
+    legs=(
+        FlightLeg("LHR", "ZRH", 1.6),
+        FlightLeg("VCE", "LHR", 1.9),
+    ),
+    stays=(
+        HotelStay("Hotel Schweizerhof Luzern", "Lucerne", 5, (3, 2),
+                  board="bed and breakfast", total_gbp=3_048.0),
+        HotelStay("Grand Hotel Villa Serbelloni", "Bellagio, Lake Como", 6, (3, 2),
+                  board="bed and breakfast", total_gbp=9_194.0),
+        HotelStay("Hotel dei Dragomanni", "Venice", 5, (3, 2),
+                  board="room only", total_gbp=2_206.0),
+    ),
+    total_gbp=15_749.0,
+    extras_gbp=586.0,
+    notes=(
+        "Lucerne 5n, Bellagio 6n, Venice 5n; ground-only Europe, so no stopover and no leg "
+        "over two hours. The £715 is the live open-jaw Economy fare for five read on "
+        "29 Nov 2026; hotel figures are the properties' own from-rates read 23 Oct 2026 "
+        "(undated, so a July floor); rail, ferries and water transfers are £586."
+    ),
+)
+
+SWISS_ALPS_ECONOMY = PackageOption(
+    key="swiss_alps_economy",
+    label="Swiss Alps: Zermatt, St Moritz and Venice (Economy, open-jaw)",
+    option="swiss_alps",
+    cabin=ECONOMY,
+    adults=5,
+    nights=16,
+    legs=(
+        FlightLeg("LHR", "ZRH", 1.6),
+        FlightLeg("VCE", "LHR", 1.9),
+    ),
+    stays=(
+        HotelStay("Riffelalp Resort 2222m", "Zermatt", 5, (3, 2),
+                  board="bed and breakfast", total_gbp=6_188.0),
+        HotelStay("Art Boutique Hotel Monopol", "St Moritz", 6, (3, 2),
+                  board="room only", total_gbp=4_859.0),
+        HotelStay("Hotel dei Dragomanni", "Venice", 5, (3, 2),
+                  board="room only", total_gbp=2_206.0),
+    ),
+    total_gbp=16_335.0,
+    extras_gbp=2_367.0,
+    notes=(
+        "Riffelalp 5n, St Moritz 6n, Venice 5n; the Glacier and Bernina Express are the "
+        "point of the shape. GBP 2,367 is the Swiss Travel Pass, the St Moritz-Venice "
+        "rail/coach and Venice water transfers (estimates; no fare page was readable). "
+        "The same £715 live open-jaw fare applies."
+    ),
+)
+
+JAPAN_BUSINESS = PackageOption(
+    key="japan_business",
+    label="Japan: Tokyo and Okinawa (Business, 11h40 nonstop each way)",
+    option="japan",
+    cabin=BUSINESS,
+    adults=5,
+    nights=12,
+    legs=(
+        FlightLeg("LHR", "HND", 11.7, cabin=BUSINESS),
+        FlightLeg("HND", "OKA", 2.5, cabin=ECONOMY),
+        FlightLeg("OKA", "HND", 2.5, cabin=ECONOMY),
+        FlightLeg("HND", "LHR", 11.7, cabin=BUSINESS),
+    ),
+    stays=(
+        HotelStay("Tokyo 5-star hotel (Shinjuku / Marunouchi)", "Tokyo", 5, (3, 2),
+                  board="bed and breakfast", total_gbp=3_150.0),
+        HotelStay("Okinawa beach resort (Onna / Chatan)", "Okinawa", 7, (3, 2),
+                  board="bed and breakfast", total_gbp=3_850.0),
+    ),
+    total_gbp=27_378.0,
+    extras_gbp=2_050.0,
+    notes=(
+        "Tokyo 5n, Okinawa 7n after the tsuyu, so the rainy-season warning is avoided where "
+        "it matters. The 11h40 London-Tokyo nonstop is over eight hours, and no routing to "
+        "Japan keeps an Economy sector under eight, so this is the one option priced in "
+        "Business; the domestic hop has no business cabin. GBP 2,050 covers Haneda-Okinawa "
+        "returns and rail/transfers. The £18,328 is the live Business fare for five read "
+        "on 29 Nov 2026."
+    ),
+)
+
+KENYA_ECONOMY = PackageOption(
+    key="kenya_economy",
+    label="Kenya: Masai Mara and Diani beach (Economy, via Doha)",
+    option="kenya",
+    cabin=ECONOMY,
+    adults=5,
+    nights=13,
+    legs=(
+        FlightLeg("LHR", "DOH", 6.75),
+        FlightLeg("DOH", "NBO", 5.0),
+        FlightLeg("NBO", "UKA", 1.2),
+        FlightLeg("UKA", "NBO", 1.2),
+        FlightLeg("NBO", "DOH", 5.0),
+        FlightLeg("DOH", "LHR", 6.75),
+    ),
+    stays=(
+        HotelStay("Masai Mara tented camp", "Masai Mara", 4, (3, 2),
+                  board="full board, game drives included", total_gbp=4_200.0),
+        HotelStay("Diani beach resort", "Diani", 9, (3, 2),
+                  board="bed and breakfast", total_gbp=3_600.0),
+    ),
+    total_gbp=17_800.0,
+    extras_gbp=3_100.0,
+    notes=(
+        "Mara 4n, Diani 9n; every sector is 6h45 or less via Doha, so no stopover is "
+        "booked. GBP 3,100 is the Nairobi-Mara and Nairobi-Ukunda light aircraft plus "
+        "conservancy fees and transfers. The £6,900 is the live Economy fare for five "
+        "read on 29 Nov 2026."
+    ),
+)
+
+MAURITIUS_ECONOMY = PackageOption(
+    key="mauritius_economy",
+    label="Kruger and Mauritius (Economy, 2 nights Accra each way)",
+    option="mauritius",
+    cabin=ECONOMY,
+    adults=5,
+    nights=9,
+    legs=(
+        FlightLeg("LHR", "ACC", 6.9),
+        FlightLeg("ACC", "JNB", 6.33, stopover=_ACCRA),
+        FlightLeg("JNB", "MRU", 4.2),
+        FlightLeg("MRU", "JNB", 4.2),
+        FlightLeg("JNB", "ACC", 6.33),
+        FlightLeg("ACC", "LHR", 6.9, stopover=_ACCRA),
+    ),
+    stays=(
+        HotelStay("Greater Kruger private reserve lodge", "Greater Kruger", 3, (3, 2),
+                  board="full board, game drives included", total_gbp=5_190.0),
+        HotelStay("Mauritius beach resort", "Mauritius", 6, (3, 2),
+                  board="half board", total_gbp=3_900.0),
+    ),
+    total_gbp=17_340.0,
+    extras_gbp=1_950.0,
+    notes=(
+        "Kruger 3n, Mauritius 6n; Accra splits the long sectors at 6h54 and 6h20 with the "
+        "two-night stopover each way, and Johannesburg-Mauritius is 4h12. GBP 1,950 is "
+        "transfers plus the four Accra stopover nights; the Johannesburg-Mauritius hop is "
+        "inside the £6,300 airfare, which is a planning figure because the live £4,185 "
+        "read prices a plain London-Mauritius return, not this stopover ticket."
+    ),
+)
+
 #: Every catalogued package: African options in both cabins, Central Asia and the beaches in Economy only.
 CATALOGUE: tuple[PackageOption, ...] = (
     TANZANIA_ECONOMY,
@@ -514,6 +673,11 @@ CATALOGUE: tuple[PackageOption, ...] = (
     VIETNAM_ECONOMY,
     THAILAND_ECONOMY,
     MALDIVES_ECONOMY,
+    SWITZERLAND_ECONOMY,
+    SWISS_ALPS_ECONOMY,
+    JAPAN_BUSINESS,
+    KENYA_ECONOMY,
+    MAURITIUS_ECONOMY,
 )
 
 _BY_KEY = {package.key: package for package in CATALOGUE}
