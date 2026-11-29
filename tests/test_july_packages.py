@@ -301,7 +301,7 @@ class RestoredDestinationTests(unittest.TestCase):
 
     RESTORED = {
         "switzerland": (16, [5, 6, 5], 15_749.0, 715.0, 586.0),
-        "swiss_alps": (16, [5, 6, 5], 16_335.0, 715.0, 2_367.0),
+        "swiss_alps": (16, [5, 6, 5], 18_058.0, 715.0, 2_367.0),
         "japan": (12, [5, 7], 27_378.0, 18_328.0, 2_050.0),
         "kenya": (13, [4, 9], 17_800.0, 6_900.0, 3_100.0),
         "mauritius": (9, [3, 6], 17_340.0, 6_300.0, 1_950.0),
@@ -354,17 +354,15 @@ class RestoredDestinationTests(unittest.TestCase):
 
 
 class CatalogueTests(unittest.TestCase):
-    """The fifteen catalogued packages: two safaris in both cabins, Japan in Business."""
+    """The thirteen catalogued packages: the safaris in Economy, Japan in Business."""
 
-    def test_the_catalogue_is_fifteen_packages_in_the_named_order(self):
-        self.assertEqual(len(CATALOGUE), 15)
+    def test_the_catalogue_is_thirteen_packages_in_the_named_order(self):
+        self.assertEqual(len(CATALOGUE), 13)
         self.assertEqual(
             [(p.option, p.cabin) for p in CATALOGUE],
             [
                 ("tanzania", ECONOMY),
-                ("tanzania", BUSINESS),
                 ("south_africa", ECONOMY),
-                ("south_africa", BUSINESS),
                 ("uzbekistan", ECONOMY),
                 ("kazakhstan", ECONOMY),
                 ("indonesia", ECONOMY),
@@ -424,14 +422,21 @@ class CatalogueTests(unittest.TestCase):
                     self.assertGreaterEqual(one.nights, STOPOVER_NIGHTS_REQUIRED)
                 self.assertEqual(pkg.stopover_nights, 4)
 
-    def test_business_needs_no_stopover_so_none_is_booked(self):
-        for pkg in (package("south_africa_business"), package("tanzania_business")):
-            with self.subTest(package=pkg.key):
-                self.assertEqual(pkg.stopovers, ())
-        # ...and South Africa's Business itinerary is flown over eight hours,
-        # which is exactly what Business is allowed to do.
-        sa = package("south_africa_business")
-        self.assertTrue(any(one.cabin == BUSINESS and one.duration_hours > 8.0 for one in sa.legs))
+    def test_the_african_safaris_have_no_business_card(self):
+        # Read live on 29 Nov 2026, five Business seats are £10,338 (Tanzania) and
+        # £11,994 (South Africa); at the 12-night minimum the party totals are
+        # £25,960 and £28,114, over the cap, so neither is catalogued.
+        with self.assertRaises(KeyError):
+            package("tanzania_business")
+        with self.assertRaises(KeyError):
+            package("south_africa_business")
+        self.assertEqual([p.cabin for p in catalogued(option="tanzania")], [ECONOMY])
+        self.assertEqual([p.cabin for p in catalogued(option="south_africa")], [ECONOMY])
+        # Business still needs no stopover where it is catalogued: Japan is nonstop.
+        japan = package("japan_business")
+        self.assertEqual(japan.stopovers, ())
+        self.assertTrue(any(one.cabin == BUSINESS and one.duration_hours > 8.0
+                            for one in japan.legs))
 
     def test_uzbekistan_is_the_direct_seven_and_a_quarter_hour_flight(self):
         pkg = package("uzbekistan_economy")
@@ -458,8 +463,6 @@ class CatalogueTests(unittest.TestCase):
         for key in ("tanzania_economy", "south_africa_economy"):
             with self.subTest(package=key):
                 self.assertEqual([one.nights for one in package(key).stays], [4, 7])
-        self.assertEqual([one.nights for one in package("tanzania_business").stays], [4, 6])
-        self.assertEqual([one.nights for one in package("south_africa_business").stays], [4, 6])
         self.assertTrue(6 <= package("tanzania_economy").stays[1].nights <= 8)
         self.assertTrue(6 <= package("south_africa_economy").stays[1].nights <= 7)
 
@@ -467,11 +470,7 @@ class CatalogueTests(unittest.TestCase):
         # The report itemises flights, stopover hotels, lodges, internal flights and fees;
         # any total that is not those sums is a figure no supplier quoted.
         self.assertEqual(package("tanzania_economy").total_gbp, 21_150.0)
-        self.assertEqual(package("tanzania_business").total_gbp, 24_812.0)
         self.assertEqual(package("south_africa_economy").total_gbp, 21_300.0)
-        self.assertEqual(package("south_africa_business").total_gbp, 24_720.0)
-        self.assertEqual(sum(one.total_gbp for one in package("tanzania_business").stays), 9_740.0)
-        self.assertEqual(sum(one.total_gbp for one in package("south_africa_business").stays), 10_520.0)
 
     def test_an_unknown_key_raises_and_none_is_silently_invented(self):
         with self.assertRaises(KeyError):

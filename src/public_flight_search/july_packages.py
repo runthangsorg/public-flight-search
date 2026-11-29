@@ -284,33 +284,16 @@ TANZANIA_ECONOMY = PackageOption(
     ),
 )
 
-TANZANIA_BUSINESS = PackageOption(
-    key="tanzania_business",
-    label="Tanzania Safari + Zanzibar (Business, short Doha transit)",
-    option="tanzania",
-    cabin=BUSINESS,
-    adults=5,
-    nights=11,
-    legs=(
-        FlightLeg("LHR", "DOH", 6.75, cabin=BUSINESS),
-        FlightLeg("DOH", "JRO", 5.0, cabin=BUSINESS),
-        FlightLeg("JRO", "ZNZ", 1.25, cabin=ECONOMY),
-        FlightLeg("ZNZ", "DOH", 5.0, cabin=ECONOMY),
-        FlightLeg("DOH", "LHR", 6.75, cabin=BUSINESS),
-    ),
-    stays=(
-        HotelStay("Tarangire and Ngorongoro safari lodge", "Tarangire / Ngorongoro", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=5_840.0),
-        HotelStay("Zanzibar beach hotel", "Zanzibar", 6, (3, 2),
-                  board="bed and breakfast", total_gbp=3_900.0),
-    ),
-    total_gbp=24_812.0,
-    notes=(
-        "Long-haul sectors in Business; the Zanzibar hop is a 1h15 regional sector and has no business "
-        "cabin. Six Zanzibar nights, not seven: at the observed Business fare seven nights is over the "
-        "£25,000 cap."
-    ),
-)
+# The two African Business itineraries are NOT catalogued, and the omission is a
+# finding rather than an oversight. Read live on 29 November 2026, five Business
+# seats cost £10,338 (LHR-JRO / ZNZ-LHR) and £11,994 (LHR-JNB / CPT-LHR). At the
+# brief's 12-night minimum the whole-party totals come to £25,960 (Tanzania, 4
+# safari nights and 8 Zanzibar nights) and £28,114 (South Africa, 4 Kruger and 8
+# Cape Town), over the £25,000 cap. Shorter Business cards fit the cap only by
+# dropping to 10 nights, below the 12-night floor, so neither rule can be met and
+# the option is left out rather than shown as a compromise. A 12-14 July departure
+# was read too: Tanzania's fare is unchanged at £10,338 and South Africa's rises to
+# £15,278, so the window does not rescue it.
 
 SOUTH_AFRICA_ECONOMY = PackageOption(
     key="south_africa_economy",
@@ -338,28 +321,6 @@ SOUTH_AFRICA_ECONOMY = PackageOption(
         "Safari 4n in a private reserve, Cape Town 7n. The one routing that keeps every Economy leg at "
         "eight hours or less: Gulf hubs are over 8h from Johannesburg, LHR-ACC and ACC-JNB are not."
     ),
-)
-
-SOUTH_AFRICA_BUSINESS = PackageOption(
-    key="south_africa_business",
-    label="South Africa Safari + Cape Town (Business, London nonstops)",
-    option="south_africa",
-    cabin=BUSINESS,
-    adults=5,
-    nights=11,
-    legs=(
-        FlightLeg("LHR", "JNB", 11.0, cabin=BUSINESS),
-        FlightLeg("JNB", "CPT", 2.0, cabin=BUSINESS),
-        FlightLeg("CPT", "LHR", 11.5, cabin=BUSINESS),
-    ),
-    stays=(
-        HotelStay("Greater Kruger private reserve lodge", "Greater Kruger", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=6_920.0),
-        HotelStay("Cape Town hotel", "Cape Town", 6, (3, 2),
-                  board="bed and breakfast", total_gbp=3_600.0),
-    ),
-    total_gbp=24_720.0,
-    notes="Both long sectors are nonstops in Business, so no stopover is needed and none is booked.",
 )
 
 UZBEKISTAN_ECONOMY = PackageOption(
@@ -553,17 +514,20 @@ SWISS_ALPS_ECONOMY = PackageOption(
         HotelStay("Riffelalp Resort 2222m", "Zermatt", 5, (3, 2),
                   board="bed and breakfast", total_gbp=6_188.0),
         HotelStay("Art Boutique Hotel Monopol", "St Moritz", 6, (3, 2),
-                  board="room only", total_gbp=4_859.0),
+                  board="bed and breakfast", total_gbp=6_582.0),
         HotelStay("Hotel dei Dragomanni", "Venice", 5, (3, 2),
                   board="room only", total_gbp=2_206.0),
     ),
-    total_gbp=16_335.0,
+    total_gbp=18_058.0,
     extras_gbp=2_367.0,
     notes=(
         "Riffelalp 5n, St Moritz 6n, Venice 5n; the Glacier and Bernina Express are the "
-        "point of the shape. GBP 2,367 is the Swiss Travel Pass, the St Moritz-Venice "
-        "rail/coach and Venice water transfers (estimates; no fare page was readable). "
-        "The same £715 live open-jaw fare applies."
+        "point of the shape. The Monopol's six nights are a dated read for 15-21 July "
+        "2027: two rooms (3 + 2 guests) at GBP 664 and GBP 433 a night with breakfast, "
+        "GBP 6,582 in all, read through Google Hotels on 29 November 2026. GBP 2,367 is "
+        "the Swiss Travel Pass, the St Moritz-Venice rail/coach and Venice water "
+        "transfers (estimates; no fare page was readable). The same £715 live open-jaw "
+        "fare applies."
     ),
 )
 
@@ -661,12 +625,10 @@ MAURITIUS_ECONOMY = PackageOption(
     ),
 )
 
-#: Every catalogued package: African options in both cabins, Central Asia and the beaches in Economy only.
+#: Every catalogued package: the safaris in Economy, Japan in Business, the rest in Economy.
 CATALOGUE: tuple[PackageOption, ...] = (
     TANZANIA_ECONOMY,
-    TANZANIA_BUSINESS,
     SOUTH_AFRICA_ECONOMY,
-    SOUTH_AFRICA_BUSINESS,
     UZBEKISTAN_ECONOMY,
     KAZAKHSTAN_ECONOMY,
     INDONESIA_ECONOMY,
