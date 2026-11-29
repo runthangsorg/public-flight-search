@@ -2,9 +2,9 @@
 
 The July 2027 holiday is one party of FIVE ADULTS and four destination options
 (Tanzania safari + Zanzibar; South Africa safari + Cape Town; Uzbekistan's Silk
-Road; the Caucasus), and three rules decide whether a package is bookable. They
-live here as data plus one validator, so a package is checked by code rather
-than by whoever typed the itinerary:
+Road; Kazakhstan Silk Road & Tian Shan), and three rules decide whether a package
+is bookable. They live here as data plus one validator, so a package is checked by
+code rather than by whoever typed the itinerary:
 
 1. **Five adults in exactly two rooms.** Room 1 takes three adults (two plus an
    extra bed), Room 2 takes two, and the same shape is used at every hotel, so
@@ -20,7 +20,7 @@ than by whoever typed the itinerary:
    8.0 hours or less. Business class needs no stopover: a short connection or a
    nonstop is fine. 8.0 hours exactly is NOT over eight hours.
 3. **£25,000 is the ceiling** on the whole party for Tanzania Safari + Zanzibar
-   and for South Africa Safari + Cape Town. Uzbekistan and the Caucasus are not
+   and for South Africa Safari + Cape Town. Uzbekistan and Kazakhstan are not
    capped. The cap is a total for five adults, not a per-person figure.
 
 Readings this module takes, because the brief leaves them open:
@@ -57,7 +57,7 @@ MAX_ECONOMY_LEG_HOURS = 8.0
 STOPOVER_NIGHTS_REQUIRED = 2
 #: The whole-party ceiling for the two safari options, in GBP.
 BUDGET_CAP_GBP = 25_000.0
-#: Options the cap applies to; Uzbekistan and the Caucasus are uncapped.
+#: Options the cap applies to; Uzbekistan and Kazakhstan are uncapped.
 BUDGET_CAPPED_OPTIONS: frozenset[str] = frozenset({"tanzania", "south_africa"})
 ECONOMY = "economy"
 BUSINESS = "business"
@@ -155,7 +155,7 @@ class PackageOption:
 
 
 #: The four itineraries this holiday prices, in the order the brief names them.
-CORE_OPTIONS: tuple[str, ...] = ("tanzania", "south_africa", "uzbekistan", "caucasus")
+CORE_OPTIONS: tuple[str, ...] = ("tanzania", "south_africa", "uzbekistan", "kazakhstan")
 
 
 def _stay_errors(stay: HotelStay) -> list[str]:
@@ -366,87 +366,38 @@ UZBEKISTAN_ECONOMY = PackageOption(
     notes="Tashkent 2n, Samarkand 3n, Bukhara 2n, Khiva 2n, Tashkent 2n; Bukhara-Khiva by road.",
 )
 
-UZBEKISTAN_BUSINESS = PackageOption(
-    key="uzbekistan_business",
-    label="Uzbekistan Silk Road (Business, 7h15 direct)",
-    option="uzbekistan",
-    cabin=BUSINESS,
-    adults=5,
-    nights=11,
-    legs=(
-        FlightLeg("LHR", "TAS", 7.25, cabin=BUSINESS),
-        FlightLeg("TAS", "SKD", 1.0, cabin=ECONOMY),
-        FlightLeg("UGC", "TAS", 1.5, cabin=ECONOMY),
-        FlightLeg("TAS", "LHR", 7.25, cabin=BUSINESS),
-    ),
-    stays=(
-        HotelStay("Tashkent hotel", "Tashkent", 4, (3, 2), board="bed and breakfast", total_gbp=3_900.0),
-        HotelStay("Samarkand hotel", "Samarkand", 3, (3, 2), board="bed and breakfast", total_gbp=2_850.0),
-        HotelStay("Bukhara hotel", "Bukhara", 2, (3, 2), board="bed and breakfast", total_gbp=1_900.0),
-        HotelStay("Khiva hotel", "Khiva", 2, (3, 2), board="bed and breakfast", total_gbp=1_900.0),
-    ),
-    total_gbp=23_600.0,
-    notes="The 7h15 direct is under the eight-hour line, so Business is a comfort choice, not a requirement.",
-)
-
-CAUCASUS_ECONOMY = PackageOption(
-    key="caucasus_economy",
-    label="Caucasus Multi-City (Economy, via Istanbul)",
-    option="caucasus",
+KAZAKHSTAN_ECONOMY = PackageOption(
+    key="kazakhstan_economy",
+    label="Kazakhstan Silk Road & Tian Shan (Economy, via Istanbul)",
+    option="kazakhstan",
     cabin=ECONOMY,
     adults=5,
     nights=13,
     legs=(
         FlightLeg("LHR", "IST", 4.0),
-        FlightLeg("IST", "TBS", 2.5),
-        FlightLeg("TBS", "BUS", 1.0),
-        FlightLeg("BUS", "IST", 2.0),
+        FlightLeg("IST", "ALA", 5.3),
+        FlightLeg("ALA", "HSA", 1.5),
+        FlightLeg("HSA", "ALA", 1.5),
+        FlightLeg("ALA", "IST", 5.5),
         FlightLeg("IST", "LHR", 4.0),
     ),
     stays=(
-        HotelStay("Tbilisi hotel (first stay)", "Tbilisi", 4, (3, 2), board="bed and breakfast", total_gbp=3_600.0),
-        HotelStay("Kazbegi mountain hotel", "Kazbegi", 2, (3, 2), board="half board", total_gbp=1_800.0),
-        HotelStay("Batumi seafront hotel", "Batumi", 4, (3, 2), board="bed and breakfast", total_gbp=3_200.0),
-        HotelStay("Tbilisi hotel (second stay)", "Tbilisi", 3, (3, 2), board="bed and breakfast", total_gbp=2_700.0),
+        HotelStay("Almaty 5-star hotel", "Almaty", 6, (3, 2), board="bed and breakfast", total_gbp=4_200.0),
+        HotelStay("Turkistan Silk Road heritage hotel (Mausoleum of Khoja Ahmed Yasawi)", "Turkistan", 4, (3, 2), board="bed and breakfast", total_gbp=3_100.0),
+        HotelStay("Almaty mountain resort", "Medeu / Shymbulak", 3, (3, 2), board="half board", total_gbp=2_500.0),
     ),
-    total_gbp=11_900.0,
-    notes="Tbilisi 4n, Kazbegi 2n (by road), Batumi 4n, Tbilisi 3n; every leg under eight hours.",
+    total_gbp=12_900.0,
+    notes="Almaty 6n, Turkistan 4n (Islamic heritage & Mausoleum of Khoja Ahmed Yasawi), Medeu/Shymbulak 3n; every leg under eight hours.",
 )
 
-CAUCASUS_BUSINESS = PackageOption(
-    key="caucasus_business",
-    label="Caucasus Multi-City (Business, via Istanbul)",
-    option="caucasus",
-    cabin=BUSINESS,
-    adults=5,
-    nights=13,
-    legs=(
-        FlightLeg("LHR", "IST", 4.0, cabin=BUSINESS),
-        FlightLeg("IST", "TBS", 2.5, cabin=BUSINESS),
-        FlightLeg("TBS", "BUS", 1.0, cabin=ECONOMY),
-        FlightLeg("BUS", "IST", 2.0, cabin=ECONOMY),
-        FlightLeg("IST", "LHR", 4.0, cabin=BUSINESS),
-    ),
-    stays=(
-        HotelStay("Tbilisi hotel (first stay)", "Tbilisi", 4, (3, 2), board="bed and breakfast", total_gbp=3_600.0),
-        HotelStay("Kazbegi mountain hotel", "Kazbegi", 2, (3, 2), board="half board", total_gbp=1_800.0),
-        HotelStay("Batumi seafront hotel", "Batumi", 4, (3, 2), board="bed and breakfast", total_gbp=3_200.0),
-        HotelStay("Tbilisi hotel (second stay)", "Tbilisi", 3, (3, 2), board="bed and breakfast", total_gbp=2_700.0),
-    ),
-    total_gbp=21_500.0,
-    notes="Long-haul sectors in Business; the Tbilisi-Batumi domestic hop is Economy only.",
-)
-
-#: Every catalogued package: the four options, each in both cabins.
+#: Every catalogued package: African options in both cabins, Central Asia in Economy only.
 CATALOGUE: tuple[PackageOption, ...] = (
     TANZANIA_ECONOMY,
     TANZANIA_BUSINESS,
     SOUTH_AFRICA_ECONOMY,
     SOUTH_AFRICA_BUSINESS,
     UZBEKISTAN_ECONOMY,
-    UZBEKISTAN_BUSINESS,
-    CAUCASUS_ECONOMY,
-    CAUCASUS_BUSINESS,
+    KAZAKHSTAN_ECONOMY,
 )
 
 _BY_KEY = {package.key: package for package in CATALOGUE}

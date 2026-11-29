@@ -218,7 +218,7 @@ class BudgetTests(unittest.TestCase):
                 self.assertEqual(validate_package(build(option="tanzania", total_gbp=total)), [])
 
     def test_the_uncapped_options_may_exceed_the_cap(self):
-        for option in ("uzbekistan", "caucasus"):
+        for option in ("uzbekistan", "kazakhstan"):
             with self.subTest(option=option):
                 self.assertEqual(validate_package(build(option=option, total_gbp=40_000.0)), [])
 
@@ -229,12 +229,19 @@ class BudgetTests(unittest.TestCase):
 class CatalogueTests(unittest.TestCase):
     """The four itineraries, each in Economy and Business, all of them valid."""
 
-    def test_every_core_option_carries_both_cabins(self):
-        self.assertEqual(len(CATALOGUE), len(CORE_OPTIONS) * 2)
-        for option in CORE_OPTIONS:
-            with self.subTest(option=option):
-                cabins = {p.cabin for p in catalogued(option=option)}
-                self.assertEqual(cabins, {ECONOMY, BUSINESS})
+    def test_the_catalogue_is_six_packages_with_no_asia_business(self):
+        self.assertEqual(len(CATALOGUE), 6)
+        self.assertEqual(
+            [(p.option, p.cabin) for p in CATALOGUE],
+            [
+                ("tanzania", ECONOMY),
+                ("tanzania", BUSINESS),
+                ("south_africa", ECONOMY),
+                ("south_africa", BUSINESS),
+                ("uzbekistan", ECONOMY),
+                ("kazakhstan", ECONOMY),
+            ],
+        )
 
     def test_every_catalogued_package_passes_validation(self):
         failures = {key: errs for key, errs in catalogued_errors().items() if errs}
@@ -297,8 +304,8 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(pkg.stopovers, ())
         self.assertTrue(10 <= pkg.total_nights <= 12)
 
-    def test_the_caucasus_flies_via_istanbul_with_short_legs(self):
-        for pkg in catalogued(option="caucasus"):
+    def test_kazakhstan_flies_via_istanbul_with_short_legs(self):
+        for pkg in catalogued(option="kazakhstan"):
             with self.subTest(package=pkg.key):
                 self.assertIn("IST", {one.origin for one in pkg.legs})
                 self.assertTrue(all(one.duration_hours <= 8.0 for one in pkg.legs))
