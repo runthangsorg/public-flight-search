@@ -265,12 +265,16 @@ TANZANIA_ECONOMY = PackageOption(
     ),
     stays=(
         HotelStay("Tarangire and Ngorongoro safari lodge", "Tarangire / Ngorongoro", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=9_400.0),
+                  board="full board, game drives included", total_gbp=5_840.0),
         HotelStay("Zanzibar beach hotel", "Zanzibar", 7, (3, 2),
-                  board="bed and breakfast", total_gbp=6_150.0),
+                  board="bed and breakfast", total_gbp=4_550.0),
     ),
-    total_gbp=19_850.0,
-    notes="Arusha / Tarangire / Ngorongoro Crater 4n, then Zanzibar 7n; both 2-night Doha stopovers included.",
+    total_gbp=21_150.0,
+    notes=(
+        "Arusha / Tarangire / Ngorongoro Crater 4n, then Zanzibar 7n (the brief's 6-8n); both 2-night "
+        "Doha stopovers, the airport hotels, the internal bush flights and the park fees are inside the "
+        "total. 15 nights away, 11 of them on the ground."
+    ),
 )
 
 TANZANIA_BUSINESS = PackageOption(
@@ -289,12 +293,16 @@ TANZANIA_BUSINESS = PackageOption(
     ),
     stays=(
         HotelStay("Tarangire and Ngorongoro safari lodge", "Tarangire / Ngorongoro", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=9_400.0),
-        HotelStay("Zanzibar beach hotel", "Zanzibar", 7, (3, 2),
-                  board="bed and breakfast", total_gbp=6_150.0),
+                  board="full board, game drives included", total_gbp=5_840.0),
+        HotelStay("Zanzibar beach hotel", "Zanzibar", 6, (3, 2),
+                  board="bed and breakfast", total_gbp=3_900.0),
     ),
-    total_gbp=24_400.0,
-    notes="Long-haul sectors in Business; the Zanzibar hop is a 1h15 regional sector and has no business cabin.",
+    total_gbp=24_812.0,
+    notes=(
+        "Long-haul sectors in Business; the Zanzibar hop is a 1h15 regional sector and has no business "
+        "cabin. Six Zanzibar nights, not seven: at the observed Business fare seven nights is over the "
+        "£25,000 cap."
+    ),
 )
 
 SOUTH_AFRICA_ECONOMY = PackageOption(
@@ -314,9 +322,9 @@ SOUTH_AFRICA_ECONOMY = PackageOption(
     ),
     stays=(
         HotelStay("Greater Kruger private reserve lodge", "Greater Kruger", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=10_800.0),
+                  board="full board, game drives included", total_gbp=6_920.0),
         HotelStay("Cape Town hotel", "Cape Town", 7, (3, 2),
-                  board="bed and breakfast", total_gbp=6_250.0),
+                  board="bed and breakfast", total_gbp=4_850.0),
     ),
     total_gbp=21_300.0,
     notes=(
@@ -339,11 +347,11 @@ SOUTH_AFRICA_BUSINESS = PackageOption(
     ),
     stays=(
         HotelStay("Greater Kruger private reserve lodge", "Greater Kruger", 4, (3, 2),
-                  board="full board, game drives included", total_gbp=10_800.0),
-        HotelStay("Cape Town hotel", "Cape Town", 7, (3, 2),
-                  board="bed and breakfast", total_gbp=6_250.0),
+                  board="full board, game drives included", total_gbp=6_920.0),
+        HotelStay("Cape Town hotel", "Cape Town", 6, (3, 2),
+                  board="bed and breakfast", total_gbp=3_600.0),
     ),
-    total_gbp=24_900.0,
+    total_gbp=24_720.0,
     notes="Both long sectors are nonstops in Business, so no stopover is needed and none is booked.",
 )
 
@@ -361,10 +369,10 @@ UZBEKISTAN_ECONOMY = PackageOption(
         FlightLeg("TAS", "LHR", 7.25),
     ),
     stays=(
-        HotelStay("Tashkent hotel", "Tashkent", 4, (3, 2), board="bed and breakfast", total_gbp=3_900.0),
-        HotelStay("Samarkand hotel", "Samarkand", 3, (3, 2), board="bed and breakfast", total_gbp=2_850.0),
-        HotelStay("Bukhara hotel", "Bukhara", 2, (3, 2), board="bed and breakfast", total_gbp=1_900.0),
-        HotelStay("Khiva hotel", "Khiva", 2, (3, 2), board="bed and breakfast", total_gbp=1_900.0),
+        HotelStay("Tashkent hotel", "Tashkent", 2, (3, 2), board="bed and breakfast", total_gbp=1_120.0),
+        HotelStay("Samarkand hotel", "Samarkand", 3, (3, 2), board="bed and breakfast", total_gbp=1_950.0),
+        HotelStay("Bukhara hotel", "Bukhara", 3, (3, 2), board="bed and breakfast", total_gbp=1_680.0),
+        HotelStay("Khiva hotel", "Khiva", 3, (3, 2), board="bed and breakfast", total_gbp=1_560.0),
     ),
     total_gbp=12_400.0,
     notes="Tashkent 2n, Samarkand 3n, Bukhara 2n, Khiva 2n, Tashkent 2n; Bukhara-Khiva by road.",
@@ -441,7 +449,7 @@ VIETNAM_ECONOMY = PackageOption(
     stays=(
         HotelStay("Hyatt Regency Danang", "Da Nang", 7, (3, 2),
                   board="bed and breakfast", total_gbp=2_600.0),
-        HotelStay("Four Seasons The Nam Hai", "Hoi An", 7, (3, 2),
+        HotelStay("Danang Marriott Resort & Spa", "Da Nang", 7, (3, 2),
                   board="bed and breakfast", total_gbp=2_900.0),
     ),
     total_gbp=9_200.0,

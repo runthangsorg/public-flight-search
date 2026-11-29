@@ -386,13 +386,25 @@ class CatalogueTests(unittest.TestCase):
                 self.assertTrue(12 <= pkg.total_nights <= 14)
 
     def test_the_safari_options_keep_their_night_counts(self):
-        tanzania = package("tanzania_economy")
-        sa = package("south_africa_economy")
-        # Safari 4n + Zanzibar 6-8n, and safari 4n + Cape Town 6-7n.
-        self.assertEqual([one.nights for one in tanzania.stays], [4, 7])
-        self.assertEqual([one.nights for one in sa.stays], [4, 7])
-        self.assertTrue(6 <= tanzania.stays[1].nights <= 8)
-        self.assertTrue(6 <= sa.stays[1].nights <= 7)
+        # Safari 4n + Zanzibar 6-8n, and safari 4n + Cape Town 6-7n. The Business
+        # itineraries take the shorter beach so the whole party stays under the cap.
+        for key in ("tanzania_economy", "south_africa_economy"):
+            with self.subTest(package=key):
+                self.assertEqual([one.nights for one in package(key).stays], [4, 7])
+        self.assertEqual([one.nights for one in package("tanzania_business").stays], [4, 6])
+        self.assertEqual([one.nights for one in package("south_africa_business").stays], [4, 6])
+        self.assertTrue(6 <= package("tanzania_economy").stays[1].nights <= 8)
+        self.assertTrue(6 <= package("south_africa_economy").stays[1].nights <= 7)
+
+    def test_the_african_totals_are_the_flights_plus_every_ground_cost(self):
+        # The report itemises flights, stopover hotels, lodges, internal flights and fees;
+        # any total that is not those sums is a figure no supplier quoted.
+        self.assertEqual(package("tanzania_economy").total_gbp, 21_150.0)
+        self.assertEqual(package("tanzania_business").total_gbp, 24_812.0)
+        self.assertEqual(package("south_africa_economy").total_gbp, 21_300.0)
+        self.assertEqual(package("south_africa_business").total_gbp, 24_720.0)
+        self.assertEqual(sum(one.total_gbp for one in package("tanzania_business").stays), 9_740.0)
+        self.assertEqual(sum(one.total_gbp for one in package("south_africa_business").stays), 10_520.0)
 
     def test_an_unknown_key_raises_and_none_is_silently_invented(self):
         with self.assertRaises(KeyError):
