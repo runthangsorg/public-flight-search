@@ -20,8 +20,8 @@ may hold only generic booleans and operating limits.
 
 ## What this repo is for
 
-Recurring GitHub-hosted compute for the December and July package-holiday planners (July: weekly,
-Sunday 08:00 UTC, the one weekly holiday e-mail: cards, this week's live economy and business fares for every
+Recurring GitHub-hosted compute for the December and July package-holiday planners (July: 2x weekly,
+Thursday and Sunday 08:00 UTC, the twice-weekly holiday e-mail: cards, this week's live economy and business fares for every
 destination, and the week's best business fares) and the daily business-class deal watch (business-deals.yml; since
 9 Nov 2026 it records daily and e-mails on its own only for a fare at least 40% under its route median), on free standard runners (holiday-planner.yml, july-holiday-planner.yml). Keep it that way: no self-hosted
 runners, no credentials in the repo, no personalised output committed. The paired flight digest
