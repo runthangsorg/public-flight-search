@@ -221,7 +221,7 @@ class StopoverHotelTests(unittest.TestCase):
         # The fares the planner asks the private reader for (stopover_wanted).
         # The unpriced link list stays at Doha and Muscat for the e-mail size
         # budget; a read fare through any hub here still prices its card.
-        self.assertEqual(STOPOVER_WANTED_HUBS, ("DOH", "MCT", "DXB", "IST", "ZRH"))
+        self.assertEqual(STOPOVER_WANTED_HUBS, ("DOH", "MCT", "DXB", "IST", "ZRH", "AMM"))
         self.assertTrue(set(STOPOVER_WANTED_HUBS).issubset(set(STOPOVER_HUBS)))
         self.assertTrue(set(STOPOVER_LINK_HUBS).issubset(set(STOPOVER_WANTED_HUBS)))
 

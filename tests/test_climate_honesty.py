@@ -32,7 +32,7 @@ from public_flight_search.holidays import (
 )
 
 ROOT = Path(__file__).parents[1]
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 MONSOON_RESORT = "Pullman Khao Lak Resort"
 #: The month names the report itself prints, so a test can name a card's own
 #: travel month without pasting it (the July window departs in June).
