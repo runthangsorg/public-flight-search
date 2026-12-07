@@ -91,9 +91,9 @@ class ExampleConfigTests(unittest.TestCase):
     def test_the_example_config_still_loads_and_carries_the_new_keys(self):
         config = _july()
         keys = [destination.key for destination in config.destinations]
-        self.assertEqual(len(keys), 8)
-        for key in ("serengeti", "masai_mara", "kruger", "hokkaido", "zanzibar",
-                    "bali", "da_nang", "beijing"):
+        self.assertEqual(len(keys), 12)
+        for key in (*(k for k in NEW_KEYS if k != "cape_town"),  # cape_town: wet July winter, removed 2026-12-07
+                    "koh_samui", "zanzibar", "bali", "da_nang", "beijing"):
             with self.subTest(key=key):
                 self.assertIn(key, keys)
         for destination in config.destinations:

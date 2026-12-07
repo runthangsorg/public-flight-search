@@ -42,6 +42,17 @@
   ],
   "destinations": [
     {
+      "key": "koh_samui",
+      "label": "Koh Samui, Thailand (Gulf side: the drier coast in July, 25-32°C)",
+      "airports": [
+        "USM"
+      ],
+      "flight_hours": 14.92,
+      "flight_hours_source": "No London nonstop. Fastest protected 1-stop listed on Google Flights for LHR 20 Jul 2027 (read 2026-09-29): EVA Air + Bangkok Airways via BKK, 14h55; BA + Bangkok Airways via SIN, 16h50",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to USM: the fastest listed journey is EVA Air + Bangkok Airways via BKK, 14h55 (Google Flights LHR 20 Jul 2027, read 2026-09-29). Not nonstop."
+    },
+    {
       "key": "zanzibar",
       "label": "Zanzibar, Tanzania (Nungwi beach; dry season, 22-29°C in July)",
       "airports": [
@@ -97,6 +108,17 @@
       "nonstop_source": "LHR-NBO is a nonstop on British Airways and Kenya Airways, about 8h30; the Mara airstrips are a light-aircraft hop from Wilson (published schedules, not live-checked). Nonstop to Nairobi."
     },
     {
+      "key": "diani",
+      "label": "Diani Beach",
+      "airports": [
+        "MBA"
+      ],
+      "flight_hours": 12.5,
+      "flight_hours_source": "LHR-NBO nonstop then a short hop to Mombasa (MBA) and the road south, about 12h30 from published schedules (not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop to Mombasa for these dates: every London-MBA routing connects, normally LHR-NBO nonstop (British Airways / Kenya Airways) then a ~1h hop (published schedules, not live-checked). Not nonstop to MBA."
+    },
+    {
       "key": "kruger",
       "label": "Kruger",
       "airports": [
@@ -106,6 +128,28 @@
       "flight_hours_source": "LHR-JNB nonstop about 11h, then a light aircraft or road to the lodge, about 13h door to door from published schedules (not live-checked)",
       "nonstop_from_london": true,
       "nonstop_source": "LHR-JNB is a nonstop on British Airways and Virgin Atlantic, about 11h; the lodge is a light aircraft or road transfer from there, and MQP is the closer airstrip for the southern camps (published schedules, not live-checked). Nonstop to Johannesburg."
+    },
+    {
+      "key": "mauritius",
+      "label": "Mauritius",
+      "airports": [
+        "MRU"
+      ],
+      "flight_hours": 12.0,
+      "flight_hours_source": "LHR-MRU nonstop on British Airways (about 12h35) and Air Mauritius (about 12h), read 2026-10-30; the 2026-09-29 Google Flights read that listed a Paris connection was a fare search, not the timetable",
+      "nonstop_from_london": true,
+      "nonstop_source": "London-Mauritius is a nonstop: British Airways (about 12h35), Air Mauritius and TUI all list LHR-MRU nonstop, so the nonstop runs on these dates (airline/route listings, read 2026-10-30; not a live fare check)."
+    },
+    {
+      "key": "seychelles",
+      "label": "Seychelles",
+      "airports": [
+        "SEZ"
+      ],
+      "flight_hours": 13.5,
+      "flight_hours_source": "no year-round London nonstop: 1 stop via Dubai, Doha or Paris, about 13h30 from published schedules (not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No year-round London nonstop to Mahe: every London-SEZ routing connects, 1 stop via Dubai (Emirates), Doha (Qatar Airways) or Paris (published schedules, not live-checked). Not nonstop."
     },
     {
       "key": "hokkaido",

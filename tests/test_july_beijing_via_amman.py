@@ -14,8 +14,9 @@ JULY = json.loads((ROOT / "examples" / "july_holiday_config.json").read_text(enc
 KEYS = [d["key"] for d in JULY["destinations"]]
 
 REMOVED = {
-    # beach-only
-    "lombok", "koh_samui", "koh_phangan", "gili_islands", "diani", "seychelles", "mauritius", "okinawa",
+    # far beach-only or little to explore (Diani, Mauritius, Seychelles and Koh Samui were kept:
+    # they have sights or are not far)
+    "lombok", "koh_phangan", "gili_islands", "okinawa",
     # bad July weather (hurricane or sargassum, cold wet winter)
     "riviera_maya", "cape_town",
 }
