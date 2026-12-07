@@ -216,6 +216,8 @@ HOLIDAY_SEARCH_QUERIES: dict[str, str] = {
     "cape_town": "Cape Town, South Africa",
     "seychelles": "Mahé, Seychelles",
     "hokkaido": "Niseko and Tomamu, Hokkaido, Japan",
+    # Beijing city holiday (brief 2026-12-07): Royal Jordanian via Amman.
+    "beijing": "Beijing, China",
     # Gili Islands luxury (brief 2026-10-31): one key for Trawangan, Meno and Air.
     "gili_islands": "Gili Islands, Indonesia",
 }
@@ -243,6 +245,7 @@ HOLIDAY_AIRPORTS: dict[str, str] = {
     "serengeti": "JRO", "masai_mara": "NBO", "diani": "MBA",
     "kruger": "JNB", "cape_town": "CPT", "seychelles": "SEZ",
     "hokkaido": "CTS",
+    "beijing": "PEK",
     # The Gilis have no airport: Lombok (LOP), then the boat from Bangsal
     # or Teluk Nare (about 15 min by private speedboat to Gili Trawangan,
     # about 40 min by public fast boat; thegilis.com, read 2026-10-31).
@@ -2049,6 +2052,8 @@ WET_MONTHS_BY_DESTINATION: dict[str, tuple[int, ...]] = {
     "cape_town": (5, 6, 7, 8, 9),    # Western Cape winter rain
     "seychelles": (1, 2, 3, 11, 12),  # north-west monsoon; July is the SE trades
     "hokkaido": (),                  # no tsuyu on Hokkaido
+    # Beijing: July and August are the wet months (summer monsoon storms).
+    "beijing": (7, 8),
 }
 
 #: The season a destination's wet months actually are, and what it does to the
@@ -2274,6 +2279,9 @@ SUMMER_WEATHER: dict[str, tuple[tuple[int, int], int]] = {
     "cape_town": ((8, 19), 15),      # Western Cape winter
     "seychelles": ((24, 29), 27),    # Mahé, SE trades
     "hokkaido": ((17, 26), 18),      # Hokkaido July, no tsuyu
+    # Regional July range from general climate knowledge, not a station read
+    # for this brief. Inland city: 0 for sea.
+    "beijing": ((23, 31), 0),        # Beijing July: hot and humid, wettest month
     "mauritius": ((24, 26), 24),     # Mauritian winter: dry, 24-26C
     # Gili Islands (brief 2026-10-31): reuse the Mataram (Lombok) station the
     # Lombok entry reads — the Gilis sit off Lombok's north coast in the same
@@ -3862,6 +3870,63 @@ SUMMER_RESORT_CATALOG: dict[str, list[dict[str, Any]]] = {
             "confidence": "",
         },
     ],
+    # ── BEIJING (brief 2026-12-07): a city holiday reached on Royal Jordanian via
+    # Amman, with the Amman stopover option. No hotel rate has been read, so both
+    # entries are unpriced, exactly like Hokkaido: the card appears once a rate is
+    # read. Hotel pages checked 2026-12-07: Rosewood answered 200; Hyatt's page
+    # answered 429 (rate-limited, not missing).
+    "beijing": [
+        {
+            "name": 'Rosewood Beijing',
+            "destination_label": 'Beijing, China (hot and wet in July; city holiday)',
+            "stars": 5,
+            "board": "unverified",
+            "airport": "PEK",
+            "airline": "no fare read yet; the carrier is named in BUSINESS_CARRIER_BY_AIRPORT",
+            "routing": 'Royal Jordanian via Amman (AMM); a 2-night Amman stopover each way is offered',
+            "flight_benchmark_5pax_gbp": 0.0,
+            "peak_summer_flight_5pax_gbp": 0.0,
+            "why": (
+                "a city holiday, not a beach one: Forbidden City, Temple of Heaven and the Great Wall",
+                "July is Beijing's hottest and wettest month (storms): plan indoor days",
+                "halal food around the Niujie (Ox Street) mosque district (unverified for these dates)",
+            ),
+            "highlights": (
+                "No rate read yet for these dates; the card appears once one is read.",
+            ),
+            "hotel_url": 'https://www.rosewoodhotels.com/en/beijing',
+            "dec_ambient_c": (0, 0),
+            "sea_temp_c": 0,
+            "beach": 'No beach: inland city',
+            "transfer_gbp": 0.0,
+            "confidence": "",
+        },
+        {
+            "name": 'Park Hyatt Beijing',
+            "destination_label": 'Beijing, China (hot and wet in July; city holiday)',
+            "stars": 5,
+            "board": "unverified",
+            "airport": "PEK",
+            "airline": "no fare read yet; the carrier is named in BUSINESS_CARRIER_BY_AIRPORT",
+            "routing": 'Royal Jordanian via Amman (AMM); a 2-night Amman stopover each way is offered',
+            "flight_benchmark_5pax_gbp": 0.0,
+            "peak_summer_flight_5pax_gbp": 0.0,
+            "why": (
+                "a city holiday, not a beach one: Forbidden City, Temple of Heaven and the Great Wall",
+                "July is Beijing's hottest and wettest month (storms): plan indoor days",
+                "halal food around the Niujie (Ox Street) mosque district (unverified for these dates)",
+            ),
+            "highlights": (
+                "No rate read yet for these dates; the card appears once one is read.",
+            ),
+            "hotel_url": 'https://www.hyatt.com/park-hyatt/en-US/pekph-park-hyatt-beijing',
+            "dec_ambient_c": (0, 0),
+            "sea_temp_c": 0,
+            "beach": 'No beach: inland city',
+            "transfer_gbp": 0.0,
+            "confidence": "",
+        },
+    ],
     # ── GILI ISLANDS: Gili Trawangan / Meno / Air (brief 2026-10-31). ──
     # Luxury only, one top-end stay per island, chosen from the islands' own
     # top lists read 2026-10-31: Tripadvisor's Gili Trawangan five-star list
@@ -4221,6 +4286,23 @@ STOPOVER_HUBS: dict[str, dict[str, Any]] = {
             "confidence": "market-supported",
         },
     },
+    # Owner, 7 Dec 2026: a few days in Amman each way on the way to Beijing
+    # (Royal Jordanian). The leg shape is two nights each way like every hub. NO
+    # Amman rate has been read, so the hotel carries the Istanbul read rate as a
+    # stand-in and is marked "estimate": the card says so. Replace it with a read.
+    "AMM": {
+        "label": "Amman",
+        "nights_each_way": 2,
+        "hotel": {
+            "name": "Amman hotel (rate not yet read)",
+            "hotel_url": "https://www.rj.com/en",
+            "board": "Bed & Breakfast",
+            "unit": "3 rooms (2 + 2 + 1 adults)",
+            "nightly_gbp": 571.99,
+            "source": "stand-in: the Istanbul read rate (Accor ALL, read 2026-11-08); no Amman rate read",
+            "confidence": "estimate",
+        },
+    },
 }
 
 #: The "price this yourself" link list on a card with no read stopover fare
@@ -4241,7 +4323,7 @@ STOPOVER_LINK_HUBS: tuple[str, ...] = ("DOH", "MCT")
 #: long-haul card (owner, 8 Nov 2026: "stopovers in switzerland, dubai,
 #: istanbul" alongside Doha and Muscat). A read fare for any of them prices the
 #: card's stopover row through STOPOVER_HUBS, whatever this link list holds.
-STOPOVER_WANTED_HUBS: tuple[str, ...] = ("DOH", "MCT", "DXB", "IST", "ZRH")
+STOPOVER_WANTED_HUBS: tuple[str, ...] = ("DOH", "MCT", "DXB", "IST", "ZRH", "AMM")
 
 #: Stopover itineraries whose whole-trip Economy price for five was read on
 #: Google Flights (multi-city: London - hub on the outbound date, hub - beach
@@ -5582,6 +5664,24 @@ SUITE_ARCHITECTURE: dict[str, dict[str, Any]] = {
         "beach_walkable": True, "pool_heated_c": 0, "tripadvisor": None,
         "nonstop_from": (),
     },
+    'Rosewood Beijing': {
+        # No unit and no rate were read for this brief, so neither is claimed
+        # (same unverified state as the Hokkaido entries). Inland city: no beach.
+        "suite_type": "",
+        "suite_nightly_gbp": 0.0, "suite_peak_nightly_gbp": 0.0,
+        "rooms_in_unit": None,
+        "beach_walkable": False, "pool_heated_c": 0, "tripadvisor": None,
+        "nonstop_from": (),
+    },
+    'Park Hyatt Beijing': {
+        # No unit and no rate were read for this brief, so neither is claimed
+        # (same unverified state as the Hokkaido entries). Inland city: no beach.
+        "suite_type": "",
+        "suite_nightly_gbp": 0.0, "suite_peak_nightly_gbp": 0.0,
+        "rooms_in_unit": None,
+        "beach_walkable": False, "pool_heated_c": 0, "tripadvisor": None,
+        "nonstop_from": (),
+    },
     # Gili Islands (brief 2026-10-31, rates read 2026-10-31 from each
     # property's OWN booking engine): the unit and the nightly are now reads,
     # and the card-level TripAdvisor gate figure is still not - the ratings the
@@ -6031,7 +6131,9 @@ def filter_resorts(
         if rooms_in_unit >= 3:
             dropped.append((name, "needs 3 rooms — breaks the one-unit rule"))
             continue
-        if not arch["beach_walkable"]:
+        # July (owner, 2026-12-07): a beach is welcome but no longer required, so
+        # a city or safari stay is not dropped for lacking one. December keeps it.
+        if not is_summer and not arch["beach_walkable"]:
             dropped.append((name, "no genuine walkable private beach attached"))
             continue
         if not is_summer and arch["pool_heated_c"] is not None and arch["pool_heated_c"] < 28:
@@ -6178,6 +6280,7 @@ BUSINESS_CARRIER_BY_AIRPORT: dict[str, str] = {
     "CPT": "British Airways Club World (via JNB for these dates) / Emirates Business",
     "SEZ": "Emirates Business (via DXB) / Qatar Airways Business (via DOH)",
     "CTS": "ANA / Japan Airlines Business to HND, then an Economy domestic hop",
+    "PEK": "Royal Jordanian Business via Amman (1 stop)",
 }
 
 PREMIUM_CARRIER_BY_AIRPORT: dict[str, str] = {
@@ -6189,6 +6292,7 @@ PREMIUM_CARRIER_BY_AIRPORT: dict[str, str] = {
     "CPT": "British Airways World Traveller Plus / Emirates Premium Economy",
     "SEZ": "Emirates Premium Economy / Qatar Airways premium (1 stop)",
     "CTS": "ANA / Japan Airlines premium to HND, then an Economy domestic hop",
+    "PEK": "Royal Jordanian premium via Amman (1 stop)",
     "AYT": "Turkish Airlines Premium (via IST) / BA Euro Traveller Plus",
     "PFO": "British Airways Euro Traveller Plus",
     "HRG": "Turkish Airlines Premium (via IST)",

@@ -60,7 +60,7 @@ def tearDownModule():
     _EVERY_BUSINESS_READ_IS_A_DEAL.stop()
 
 ROOT = Path(__file__).parents[1]
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 #: A synthetic ceiling, not the owner's budget.
 UNCAPPED = 60_000.0
 OBSERVED_AT = "2026-10-15T09:00:00+00:00"

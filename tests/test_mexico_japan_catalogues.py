@@ -27,7 +27,7 @@ from public_flight_search.holidays import (
 )
 
 ROOT = Path(__file__).parents[1]
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 DEC = ROOT / "examples" / "dec_holiday_config.json"
 
 #: Synthetic and deliberately not the owner's budget.

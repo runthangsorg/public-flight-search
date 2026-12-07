@@ -116,7 +116,7 @@ class WeeklyFaresTests(unittest.TestCase):
     def test_the_plan_covers_every_config_airport_and_the_maldives_in_both_cabins(self):
         searches = wf.plan(self.config)
         airports = {s.airport for s in searches}
-        for code in ("LOP", "DPS", "DAD", "OKA", "CTS", "NBO", "MBA", "JNB", "CPT", "MRU", "ZNZ", "JRO", "MLE", "HND"):
+        for code in ("DPS", "DAD", "CTS", "NBO", "JNB", "ZNZ", "JRO", "MLE", "HND", "PEK"):
             self.assertIn(code, airports)
         for code in airports:
             self.assertEqual({s.cabin for s in searches if s.airport == code}, {"ECONOMY", "BUSINESS"})
