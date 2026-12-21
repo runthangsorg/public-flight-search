@@ -31,7 +31,8 @@ without an owner decision.
 ## Acting for the owner
 
 The owner's request is the authority to run a job live, send its email or
-publish, through the workflow's own inputs. There is no `--send` flag. Manual
+publish, through the workflow's own inputs. There is no `--send` flag; `--force-send` exists and
+is for a send the owner asked for. Manual
 workflow dispatches default to `dry_run` true, but the Python commands
 `holiday-planner`, `july-holiday-planner` and `business-deals` are live and can
 send unless you pass `--dry-run`, so always pass it in a test.
