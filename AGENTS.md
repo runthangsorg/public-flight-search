@@ -31,8 +31,10 @@ without an owner decision.
 ## Acting for the owner
 
 The owner's request is the authority to run a job live, send its email or
-publish: pass `--send` (or the workflow's equivalent input) when the task calls
-for it. Scripts keep dry-run as their default so a test never sends.
+publish, through the workflow's own inputs. There is no `--send` flag. Manual
+workflow dispatches default to `dry_run` true, but the Python commands
+`holiday-planner`, `july-holiday-planner` and `business-deals` are live and can
+send unless you pass `--dry-run`, so always pass it in a test.
 
 Agents preview a layout with dry runs and screenshots, and never dispatch a live send: a `july-holiday-planner.yml`
 dispatch e-mails the owner only with `dry_run` false and `send_to_owner` true, which is the owner's own choice
