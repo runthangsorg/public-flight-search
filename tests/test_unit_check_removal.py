@@ -36,7 +36,7 @@ from public_flight_search.hotel_evidence import consume_hotel_skip_log, load_hot
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests/fixtures/hotel_evidence_sample.json"
-JULY = ROOT / "examples/july_holiday_config.json"
+JULY = ROOT / "tests/fixtures/july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 
 NOW = "2026-10-03T12:00:00+00:00"
 

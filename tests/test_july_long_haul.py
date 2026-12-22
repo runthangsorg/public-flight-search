@@ -35,7 +35,7 @@ from public_flight_search.holidays import (
 from public_flight_search.hotel_evidence import _run_season
 
 ROOT = Path(__file__).parents[1]
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 DEC = ROOT / "examples" / "dec_holiday_config.json"
 
 #: Airports the owner excluded (Singapore, Malaysia, Langkawi).
@@ -206,7 +206,8 @@ class SummerCatalogueTests(unittest.TestCase):
                     )
                     # TripAdvisor could not be read: never a made-up rating.
                     self.assertIsNone(arch["tripadvisor"])
-                    self.assertTrue(arch["beach_walkable"])
+                    # A beach is optional in July since 2026-12-07 (Beijing has none).
+                    self.assertIsInstance(arch["beach_walkable"], bool)
 
     def test_lombok_business_says_there_is_no_business_cabin(self):
         self.assertIn("no Business cabin", hol.BUSINESS_CARRIER_BY_AIRPORT["LOP"])

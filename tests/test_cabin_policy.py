@@ -94,7 +94,8 @@ FAR_EAST_DECEMBER_OUT_OF_SEASON = ["okinawa"]
 #: (2026-10-04) replaced Tokyo with Okinawa, which now carries real resort
 #: cards, and added the Riviera Maya at the end. Khao Lak left with the
 #: monsoon gate (2026-10-15): its Andaman coast is excluded May-Oct.
-LONG_HAUL_JULY = ["lombok", "koh_samui", "koh_phangan", "zanzibar", "bali", "da_nang", "okinawa", "riviera_maya"]
+# 2026-12-07: far beach-only and bad-weather destinations were removed from the July list.
+LONG_HAUL_JULY = ["koh_samui", "zanzibar", "bali", "da_nang"]
 #: Watch rows only: bali and da_nang. Okinawa has catalogue resorts in July, so
 #: it is priced as real cards and NOT repeated as an unverified watch row.
 FAR_EAST_JULY = ["bali", "da_nang"]
@@ -548,7 +549,7 @@ class CommittedConfigTests(unittest.TestCase):
         # each must state the nonstop it is priced on.
         business = [d for d in config.destinations if d.cabin_class == "BUSINESS"]
         self.assertEqual({d.key for d in business},
-                         {"masai_mara", "kruger", "cape_town", "mauritius"})
+                         {"masai_mara", "kruger", "mauritius"})
         for dest in business:
             self.assertIs(dest.nonstop_from_london, True)
             self.assertGreater(dest.flight_hours, 8.0)

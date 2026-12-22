@@ -50,7 +50,7 @@ from public_flight_search.holidays import (
 
 ROOT = Path(__file__).parents[1]
 DEC = ROOT / "examples" / "dec_holiday_config.json"
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine tests keep the pre-2026-12-07 destination list
 
 GENERATED_AT = "2026-10-04T09:30:00+00:00"
 LAST_REPORT_AT = "2026-10-01T06:00:00+00:00"

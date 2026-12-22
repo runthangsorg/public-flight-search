@@ -1,0 +1,232 @@
+{
+  "report_title": "July Summer Holiday Packages: Family Luxury Watch",
+  "party": {
+    "travellers": 5,
+    "rooms": [
+      2,
+      2,
+      1
+    ]
+  },
+  "max_budget_gbp": 12000,
+  "max_total_gbp": 25000,
+  "min_nights": 12,
+  "max_nights": 21,
+  "departure_window": [
+    "06:00",
+    "23:59"
+  ],
+  "origins": [
+    "LHR",
+    "LGW",
+    "LTN",
+    "STN"
+  ],
+  "outbound_dates": [
+    "2027-06-25",
+    "2027-06-26",
+    "2027-06-27",
+    "2027-06-28",
+    "2027-06-29",
+    "2027-06-30"
+  ],
+  "return_dates": [
+    "2027-07-09",
+    "2027-07-10",
+    "2027-07-11",
+    "2027-07-12",
+    "2027-07-13",
+    "2027-07-14",
+    "2027-07-17",
+    "2027-07-20"
+  ],
+  "destinations": [
+    {
+      "key": "lombok",
+      "label": "Lombok, Indonesia (Kuta Mandalika beaches; dry season, 19-30°C in July)",
+      "airports": [
+        "LOP"
+      ],
+      "flight_hours": 24.0,
+      "flight_hours_source": "No London nonstop and no Business cabin into Lombok. Fastest 1-stop listed on Google Flights for LHR 20 Jul 2027 (read 2026-09-29): Singapore Airlines + Scoot via SIN, 24h with an 8h connection; 2-stop Qatar Airways + Garuda via DOH and CGK, 22h55",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to LOP: every listed London-Lombok itinerary connects, the fastest being Singapore Airlines + Scoot via SIN. Google Flights LHR 20 Jul 2027 (read 2026-09-29) lists no nonstop. Not nonstop."
+    },
+    {
+      "key": "koh_samui",
+      "label": "Koh Samui, Thailand (Gulf side: the drier coast in July, 25-32°C)",
+      "airports": [
+        "USM"
+      ],
+      "flight_hours": 14.92,
+      "flight_hours_source": "No London nonstop. Fastest protected 1-stop listed on Google Flights for LHR 20 Jul 2027 (read 2026-09-29): EVA Air + Bangkok Airways via BKK, 14h55; BA + Bangkok Airways via SIN, 16h50",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to USM: the fastest listed journey is EVA Air + Bangkok Airways via BKK, 14h55 (Google Flights LHR 20 Jul 2027, read 2026-09-29). Not nonstop."
+    },
+    {
+      "key": "koh_phangan",
+      "label": "Koh Phangan, Thailand (Gulf side, by boat from Samui; 25-32°C in July)",
+      "airports": [
+        "USM"
+      ],
+      "flight_hours": 14.92,
+      "flight_hours_source": "No airport on Koh Phangan: fly to Koh Samui (USM; fastest protected 1-stop on Google Flights for LHR 20 Jul 2027, read 2026-09-29, EVA Air + Bangkok Airways via BKK, 14h55), then the resort speedboat, about 40 min",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop and no airport on Koh Phangan at all: fly to Koh Samui (USM, fastest listed 1-stop 14h55 via BKK, Google Flights LHR 20 Jul 2027, read 2026-09-29) and take the resort speedboat. Not nonstop."
+    },
+    {
+      "key": "zanzibar",
+      "label": "Zanzibar, Tanzania (Nungwi beach; dry season, 22-29°C in July)",
+      "airports": [
+        "ZNZ"
+      ],
+      "flight_hours": 11.67,
+      "flight_hours_source": "No London nonstop. Fastest 1-stop on Google Flights for LHR 20 Dec 2026 (read 2026-09-29): Ethiopian via ADD, 11h40; EgyptAir via CAI 12h20. For 20 Jul 2027: Ethiopian via ADD 11h55",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to ZNZ: the fastest listed journey for 20 Jul 2027 is Ethiopian via Addis Ababa, 11h55, 1 stop. Not nonstop."
+    },
+    {
+      "key": "bali",
+      "label": "Bali, Indonesia (Nusa Dua / Seminyak beaches, 27-30C and dry in July)",
+      "airports": [
+        "DPS"
+      ],
+      "flight_hours": 17.25,
+      "flight_hours_source": "No London nonstop. Fastest standard 1-stop via SIN: LHR-SIN nonstop ~13h + connection + SIN-DPS ~2h45, about 17h15 (estimate from published schedules, not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to DPS: the fastest standard journey is 1 stop via SIN, about 17h15 (estimate from published schedules, not live-checked). Not nonstop."
+    },
+    {
+      "key": "da_nang",
+      "label": "Da Nang & Hoi An, Vietnam (dry-season beaches + heritage town, 33-35C in July)",
+      "airports": [
+        "DAD"
+      ],
+      "flight_hours": 15.0,
+      "flight_hours_source": "No London nonstop. Fastest standard 1-stop via BKK, HAN or SGN: London leg ~11h45-12h45 + connection + ~1h15-1h45, about 15h (estimate from published schedules, not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to DAD: every London-Da Nang itinerary connects, via BKK, HAN or SGN. Not nonstop."
+    },
+    {
+      "key": "okinawa",
+      "label": "Onna Village, Okinawa, Japan (warmest Japanese beach: 27-32°C in July; typhoon season)",
+      "airports": [
+        "OKA"
+      ],
+      "flight_hours": 16.5,
+      "flight_hours_source": "No London nonstop: Google Flights states 'There are no direct flights on this route' (read 2026-10-04). LHR-HND on ANA, JAL or BA, then a 2h40 domestic hop to Naha on ANA / JAL / Skymark / Solaseed; fastest listed itinerary 16h30",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop exists to OKA: Google Flights states 'There are no direct flights on this route' (read 2026-10-04). LHR-HND on ANA, JAL or BA, then a 2h40 domestic hop to Naha. Not nonstop, in either season."
+    },
+    {
+      "key": "riviera_maya",
+      "label": "Riviera Maya & Tulum, Mexico (Caribbean; 24-34°C in July, but hurricane and sargassum season)",
+      "airports": [
+        "CUN"
+      ],
+      "flight_hours": 17.0,
+      "flight_hours_source": "No London nonstop in July 2027: Virgin Atlantic's CUN service runs 18 Oct 2026 - 11 Apr 2027, verified on Virgin Atlantic's own Mexico page (read 2026-10-04). 1 stop via AUH, DOH or IST, about 17h with the connection",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop to CUN in July 2027: Virgin Atlantic's Cancun service runs 18 Oct 2026 - 11 Apr 2027, verified on Virgin Atlantic's own Mexico page (read 2026-10-04), so it has ended by these dates. Every London-Cancun journey in June/July 2027 connects (about 17h via AUH, DOH or IST). Not nonstop."
+    },
+    {
+      "key": "serengeti",
+      "label": "Serengeti",
+      "airports": [
+        "JRO"
+      ],
+      "flight_hours": 11.0,
+      "flight_hours_source": "no London nonstop: 1 stop via Doha (Qatar) or Addis Ababa (Ethiopian) to JRO, about 11h from published schedules (not live-checked), then a light-aircraft hop to the lodge airstrip",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop to Kilimanjaro: every London-JRO journey listed connects, 1 stop via Doha (Qatar Airways) or Addis Ababa (Ethiopian), then a light-aircraft hop to the lodge airstrip (published schedules, not live-checked). Not nonstop."
+    },
+    {
+      "key": "masai_mara",
+      "label": "Masai Mara",
+      "airports": [
+        "NBO"
+      ],
+      "flight_hours": 11.5,
+      "flight_hours_source": "LHR-NBO nonstop about 8h30 plus a light-aircraft hop to the Mara, about 11h30 door to door from published schedules (not live-checked)",
+      "nonstop_from_london": true,
+      "nonstop_source": "LHR-NBO is a nonstop on British Airways and Kenya Airways, about 8h30; the Mara airstrips are a light-aircraft hop from Wilson (published schedules, not live-checked). Nonstop to Nairobi."
+    },
+    {
+      "key": "diani",
+      "label": "Diani Beach",
+      "airports": [
+        "MBA"
+      ],
+      "flight_hours": 12.5,
+      "flight_hours_source": "LHR-NBO nonstop then a short hop to Mombasa (MBA) and the road south, about 12h30 from published schedules (not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop to Mombasa for these dates: every London-MBA routing connects, normally LHR-NBO nonstop (British Airways / Kenya Airways) then a ~1h hop (published schedules, not live-checked). Not nonstop to MBA."
+    },
+    {
+      "key": "kruger",
+      "label": "Kruger",
+      "airports": [
+        "JNB"
+      ],
+      "flight_hours": 13.0,
+      "flight_hours_source": "LHR-JNB nonstop about 11h, then a light aircraft or road to the lodge, about 13h door to door from published schedules (not live-checked)",
+      "nonstop_from_london": true,
+      "nonstop_source": "LHR-JNB is a nonstop on British Airways and Virgin Atlantic, about 11h; the lodge is a light aircraft or road transfer from there, and MQP is the closer airstrip for the southern camps (published schedules, not live-checked). Nonstop to Johannesburg."
+    },
+    {
+      "key": "cape_town",
+      "label": "Cape Town",
+      "airports": [
+        "CPT"
+      ],
+      "flight_hours": 11.5,
+      "flight_hours_source": "LHR-CPT nonstop on British Airways (7 weekly, rising to 10 later in 2027) and Virgin Atlantic, about 11h30 (airline route reports, read 2026-10-30)",
+      "nonstop_from_london": true,
+      "nonstop_source": "London-Cape Town is a nonstop on British Airways and Virgin Atlantic: BA is raising its LHR-CPT service from 7 to 10 flights a week later in 2027, so the nonstop runs on these dates (airline route reports, read 2026-10-30; not a live fare check)."
+    },
+    {
+      "key": "mauritius",
+      "label": "Mauritius",
+      "airports": [
+        "MRU"
+      ],
+      "flight_hours": 12.0,
+      "flight_hours_source": "LHR-MRU nonstop on British Airways (about 12h35) and Air Mauritius (about 12h), read 2026-10-30; the 2026-09-29 Google Flights read that listed a Paris connection was a fare search, not the timetable",
+      "nonstop_from_london": true,
+      "nonstop_source": "London-Mauritius is a nonstop: British Airways (about 12h35), Air Mauritius and TUI all list LHR-MRU nonstop, so the nonstop runs on these dates (airline/route listings, read 2026-10-30; not a live fare check)."
+    },
+    {
+      "key": "seychelles",
+      "label": "Seychelles",
+      "airports": [
+        "SEZ"
+      ],
+      "flight_hours": 13.5,
+      "flight_hours_source": "no year-round London nonstop: 1 stop via Dubai, Doha or Paris, about 13h30 from published schedules (not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No year-round London nonstop to Mahe: every London-SEZ routing connects, 1 stop via Dubai (Emirates), Doha (Qatar Airways) or Paris (published schedules, not live-checked). Not nonstop."
+    },
+    {
+      "key": "hokkaido",
+      "label": "Hokkaido",
+      "airports": [
+        "CTS"
+      ],
+      "flight_hours": 17.0,
+      "flight_hours_source": "LHR-HND then a 1h35 domestic hop to CTS, about 17h door to door from published schedules (not live-checked)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop to New Chitose: LHR-HND, then a 1h35 domestic hop to CTS on ANA, JAL or a Japanese low-cost carrier (published schedules, not live-checked). Not nonstop."
+    },
+    {
+      "key": "gili_islands",
+      "label": "Gili Islands, Indonesia (Trawangan / Meno / Air; boat from Lombok, dry season in July)",
+      "airports": [
+        "LOP"
+      ],
+      "flight_hours": 24.0,
+      "flight_hours_source": "LHR-LOP about 24h, 1 stop via Singapore (Singapore Airlines + Scoot; the same Google Flights read the Lombok key carries, read 2026-09-29), then the boat from Bangsal or Teluk Nare: about 15 min by private speedboat to Gili Trawangan, about 40 min by public fast boat (thegilis.com, read 2026-10-31)",
+      "nonstop_from_london": false,
+      "nonstop_source": "No London nonstop: the Gili Islands have no airport at all — fly to Lombok (LOP), about 24h with 1 stop via Singapore (Singapore Airlines + Scoot, Google Flights read 2026-09-29), then take the boat from Bangsal or Teluk Nare (about 15 min private, about 40 min by public fast boat to Gili Trawangan). Not nonstop."
+    }
+  ]
+}

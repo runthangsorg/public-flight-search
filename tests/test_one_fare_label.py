@@ -30,7 +30,7 @@ _FARE_LABEL = re.compile(r"flights £[\d,]+[^(]*\(([^)]*)\)")
 _PROVENANCE = ("read", "observed", "benchmark", "estimate")
 
 ROOT = Path(__file__).parents[1]
-JULY = ROOT / "examples" / "july_holiday_config.json"
+JULY = ROOT / "tests" / "fixtures" / "july_holiday_config_full_catalogue.json"  # engine test keeps the pre-2026-12-07 destination list
 
 
 def _july_uncapped():
