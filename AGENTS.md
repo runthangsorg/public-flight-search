@@ -43,7 +43,8 @@ dispatch e-mails the owner only with `dry_run` false and `send_to_owner` true, w
 
 ## Before you push
 
-- Run the tests and say what actually happened, including failures.
+- Run the tests and say what actually happened, including failures. The `verify` skill (`.agents/skills/verify/SKILL.md`) has the checks.
+- Read `docs/threat-model.md` (threat model, accepted risks) and, for an e-mail change, `docs/DESIGN.md`.
 - Stage only the files you changed; never `git add -A` over someone else's
   work-in-progress.
 - Scan the diff for the payload list above. The gate is the CONTENT, not the
